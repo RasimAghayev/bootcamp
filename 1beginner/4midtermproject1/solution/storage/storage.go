@@ -1,0 +1,198 @@
+package storage
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"gitlab.com/golangdojo/bootcamp/1beginner/4midtermproject1/solution/tasks"
+	"io/ioutil"
+	"os"
+	"sort"
+)
+
+var mode = Prod
+
+type Mode int
+
+const (
+	Prod Mode = iota
+	Test
+	TestDataFilePath = "/Users/wallace/goworkspace/src/golangdojo.com/golangdojo/bootcamp/1beginner/4midtermproject1/solution/storage/test_data.json"
+	DBFilePath       = "/Users/wallace/goworkspace/src/golangdojo.com/golangdojo/bootcamp/1beginner/4midtermproject1/solution/storage/storage.json"
+)
+
+type JsonDB interface {
+	SelectLastTaskID() int
+	SelectEpics() []tasks.Epic
+	SelectEpic(epicID int) (tasks.Epic, bool)
+	SelectStories(epicID int) []tasks.Story
+	SelectStory(storyID int) (tasks.Story, bool)
+	UpsertEpic(epic tasks.Epic) (tasks.Epic, error)
+	UpsertStory(story tasks.Story) (tasks.Story, error)
+	DeleteEpic(epicID int) error
+	DeleteStory(storyID int) error
+}
+
+type JsonDBImpl struct {
+	cached tasks.Tasks
+}
+
+func NewTasksDB() (JsonDB, error) {
+	db := JsonDBImpl{
+		cached: tasks.Tasks{
+			LastTaskID: tasks.NewTaskID,
+			Epics: map[int]tasks.Epic{},
+			Stories: map[int]tasks.Story{},
+		},
+	}
+	var loadedTasks tasks.Tasks
+	var err error
+	switch mode {
+	case Prod:
+		loadedTasks, err = db.loadTasks()
+	case Test:
+		loadedTasks, err = db.loadTestTasks()
+	}
+	if err != nil {
+		fmt.Println("Error loading tasks")
+		return &JsonDBImpl{
+			cached: tasks.Tasks{
+				LastTaskID: tasks.NewTaskID,
+				Epics: map[int]tasks.Epic{},
+				Stories: map[int]tasks.Story{},
+			},
+		}, err
+	}
+
+	db.cached = loadedTasks
+	return &db, nil
+}
+
+func (db *JsonDBImpl) loadTestTasks() (tasks.Tasks, error) {
+	return db.loadTasksByPath(TestDataFilePath)
+}
+
+func (db *JsonDBImpl) loadTasks() (tasks.Tasks, error) {
+	return db.loadTasksByPath(DBFilePath)
+}
+
+func (db *JsonDBImpl) loadTasksByPath(path string) (tasks.Tasks, error) {
+	content, err := ioutil.ReadFile(path)
+	if err != nil {
+		fmt.Println("Error when opening file: ", err)
+		return tasks.Tasks{
+			LastTaskID: tasks.NewTaskID,
+			Epics: map[int]tasks.Epic{},
+			Stories: map[int]tasks.Story{},
+		}, errors.New("error when opening file")
+	}
+
+	var payload tasks.Tasks
+	err = json.Unmarshal(content, &payload)
+	if err != nil {
+		fmt.Println("Error during unmarshal(): ", err)
+		return tasks.Tasks{
+			LastTaskID: tasks.NewTaskID,
+			Epics: map[int]tasks.Epic{},
+			Stories: map[int]tasks.Story{},
+		}, errors.New("error during unmarshall")
+	}
+
+	return payload, nil
+}
+
+func (db *JsonDBImpl) saveTasks(tasks tasks.Tasks) error {
+	tasksJson, err := json.Marshal(tasks)
+	if err != nil {
+		fmt.Println(err)
+		return err
+	}
+	err = ioutil.WriteFile(DBFilePath, tasksJson, os.ModePerm)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (db *JsonDBImpl) SelectLastTaskID() int {
+	return db.cached.LastTaskID
+}
+
+func (db *JsonDBImpl) SelectEpics() []tasks.Epic {
+	return sortMapByID(db.cached.Epics)
+}
+
+func (db *JsonDBImpl) SelectEpic(epicID int) (tasks.Epic, bool) {
+	epic, exists := db.cached.Epics[epicID]
+	return epic, exists
+}
+
+func (db *JsonDBImpl) SelectStories(epicID int) []tasks.Story {
+	epic := db.cached.Epics[epicID]
+	epicStories := make(map[int]tasks.Story)
+	for _, epicStoryID := range epic.StoryIDs {
+		epicStories[epicStoryID] = db.cached.Stories[epicStoryID]
+	}
+	return sortMapByID(epicStories)
+}
+
+func (db *JsonDBImpl) SelectStory(storyID int) (tasks.Story, bool) {
+	story, exists := db.cached.Stories[storyID]
+	return story, exists
+}
+
+func (db *JsonDBImpl) UpsertEpic(epic tasks.Epic) (tasks.Epic, error) {
+	if epic.ID == tasks.NewTaskID {
+		db.cached.LastTaskID++
+		epic.ID = db.cached.LastTaskID
+	}
+	db.cached.Epics[epic.ID] = epic
+	return epic, db.invalidateCache()
+}
+
+func (db *JsonDBImpl) UpsertStory(story tasks.Story) (tasks.Story, error) {
+	if story.ID == tasks.NewTaskID {
+		db.cached.LastTaskID++
+		story.ID = db.cached.LastTaskID
+	}
+	db.cached.Stories[story.ID] = story
+	return story, db.invalidateCache()
+}
+
+func (db *JsonDBImpl) DeleteEpic(epicID int) error {
+	delete(db.cached.Epics, epicID)
+	return db.invalidateCache()
+}
+
+func (db *JsonDBImpl) DeleteStory(storyID int) error {
+	delete(db.cached.Stories, storyID)
+	return db.invalidateCache()
+}
+
+func sortMapByID[T any](m map[int]T) []T {
+	keys := make([]int, 0, len(m))
+	for key := range m{
+		keys = append(keys, key)
+	}
+	sort.Ints(keys)
+
+	sortedValues := make([]T, 0, len(m))
+	for _, key := range keys {
+		sortedValues = append(sortedValues, m[key])
+	}
+	return sortedValues
+}
+
+func (db *JsonDBImpl) invalidateCache() error {
+	err := db.saveTasks(db.cached)
+	if err != nil {
+		return err
+	}
+	reloaded, err := db.loadTasks()
+	if err != nil {
+		return err
+	}
+
+	db.cached = reloaded
+	return nil
+}
