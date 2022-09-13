@@ -163,7 +163,8 @@ func (n *NavigatorImpl) removeEpic() error {
 	}
 
 	fmt.Printf("\nConfirm to remove Epic: [%v] %v", epicDetails.E.ID, epicDetails.E.Title)
-	fmt.Println("\n[Y] Yes    [n] No")
+	fmt.Println("\n    (Note - All Stories under this Epic will also be removed)")
+	fmt.Println("[Y] Yes    [n] No")
 	var input string
 	_, err := fmt.Scan(&input)
 	if err != nil {

@@ -18,7 +18,9 @@ Here's a list of Frequently Asked Questions:
 
 __Will there a template to build the project on top of?__
 
-Yes. You should be able to easily find the corresponding repository, which provides you the basic template to get started. 
+Yes. You should be able to easily find the corresponding repository, which provides you the basic template to get started.
+
+// Todo - more instructions for the repository
 
 __Should my implementation look exactly like the solution?__
 
@@ -55,7 +57,7 @@ A computer terminal is human-friendly text-based interface program, and it's oft
 Here's a list of recommended action items to do before, during and after the development, to help you more effectively build the project and learn from the project.
 
 Before Development:
-* Sign up an account on JIRA. Try out the basic features (such as Epic & Story) over there. Learning the product and the user experience is CRUCIAL for the success of a project.
+* Create an account on JIRA. Try out the basic features (such as Epic & Story) over there. Learning the product and the user experience is CRITICAL for the success of a project.
 * Read and understand the project description and requirements thoroughly. Often, mistakes can be avoided by carefully accessing what problems the project is supposed to solve and paying more attention to details.
 
 During Development:
@@ -77,40 +79,40 @@ __DAO for Epics and Stories__
 
 In backend development projects, the database design is often the very first task to complete and complete well. The database design determines what and how information is important and stored for repeated usages. While designing the database (what technologies to use, how to model it, etc.), we can very quickly assess if the project is a feasible idea and if we can meet most requirements.
 
-In this project, we will persist Epic and Story records into a JSON file to keep things as simple as possible. The primary components are as followed:
+In this project, we will persist Epic and Story records into a JSON file to keep things as simple as possible. The primary components are as follows:
 * `last_task_id` - Integer ID counter for both Epics and Stories. Epics and Stories are both categorized as Tasks. Each Epic/Story creation will increment the counter.
 * `epics` - A mapping between Epic IDs and the actual Epics. An Epic will consist a list of Stories in forms of Story IDs.
 * `stories` - A mapping between Story IDs and the actual Stories.
 * `epic` and `story` both have `id`, `title`, `description` and `status`.
-* `status` can be `OPEN`, `IN_PROGRESS`, `RESOLVED` and `CLOSED`. 
+* `status` can be `OPEN`, `IN_PROGRESS`, `RESOLVED` or `CLOSED`. 
 
 Note - loading from and saving into the JSON file is already implemented and provided as part of the implementation template. We haven't learned marshalling and unmarshalling JSON files yet.
 
 Here's an example for how that JSON file will look like:
 ```json
 {
-  "last_task_id": 3,
+  "last_task_id": 2,
   "epics": {
-    "1": {
-      "id": 1,
+    "0": {
+      "id": 0,
       "name": "Epic - Project 1",
       "description": "This is Project 1 for the Bootcamp",
       "status": "IN_PROGRESS",
       "story_ids": [
-        2,
-        3
+        1,
+        2
       ]
     }
   },
   "stories": {
-    "2": {
-      "id": 2,
+    "1": {
+      "id": 1,
       "name": "Story - Project 1 Solution",
       "description": "Please provide full implement for Project 1",
       "status": "CLOSED"
     },
-    "3": {
-      "id": 3,
+    "2": {
+      "id": 2,
       "name": "Story - Project 1 README",
       "description": "Please create README file for Project 1",
       "status": "IN_PROGRESS"
@@ -123,6 +125,8 @@ Here's an example for how that JSON file will look like:
 Here are the todos for Stage 1:
 
 __1. Translate the JSON above into Go objects.__
+
+// Todo - Refactor to provide more context
 
 For example, we will need to create a Go struct to represent Story, which consists of `id`, `title`, `description` and `status`.
 
@@ -150,6 +154,8 @@ Now that we have the Go objects/models created, we need to create a CRUD DAO to 
 
 Depending on your exactly implementations, you could also select a list instead of individual records (eg. SelectEpics). Parameters passed in may vary. Upsert (insert + update) is also a common DAO method.
 
+Note - `last_task_id`, the integer ID counter for Epics and Stories, needs to increment upon insertions of Epic/Story.
+
 ### Stage 2
 __Navigation for Epics and Stories__
 
@@ -161,7 +167,7 @@ Here are the navigable pages for this project:
 __Epic List__
 
 The Epic List page consists of 2 primary components:
-1. List of Epics. This is the list of Epics created. Each list item will show the Epic task ID and the Epic Title. The entire list will look like this:
+1. List of Epics. This is the list of Epics created. Each list item will show the Epic task ID and the Epic title. The entire list will look like this:
     ```text
     Epic List:
     [1] Epic - Project 1 for the Bootcamp
@@ -183,8 +189,12 @@ The Epic List page consists of 2 primary components:
     ```
     This user input prompt statement should be printed out as `stdout`, which can be achieved using `fmt.Println()` or `fmt.Printf()`.
  
-    To create a new Epic, the user will need to input 
-    Getting the user input and storing it into Go variables can be achieved using `fmt.Scan()` or `fmt.Scanf()`. Note - status is defaulted to OPEN on task creation.
+    To create a new Epic, the user will need to input the Epic title and description.
+
+    Getting the user input and storing it into Go variables can be achieved using `fmt.Scan()` or `fmt.Scanf()`.
+
+    Note - status is defaulted to OPEN on task creation.
+
     ```text
     Options:
     [C] Create an Epic    [D] Details on an Epic
@@ -209,7 +219,7 @@ The Epic List page consists of 2 primary components:
         Options:
         [C] Create an Epic    [D] Details on an Epic
     ```
-    Alternatively, user can select to view more details on one of the listed Epics as followed:
+    Alternatively, user can select to view more details on one of the listed Epics as follows:
     ```text
     Epic List:
     [1] Epic - Project 1 for the Bootcamp
@@ -239,7 +249,7 @@ The Epic Details page consists of 3 primary components:
     Description:  This is Project 1 for the Bootcamp
     Status:  IN_PROGRESS
     ```
-2. List of Stories tied to the selected Epic. This is the list of Stories created for the selected Epic. Each list item will show the Story task ID and the Story Title. The entire list will look like this:
+2. List of Stories tied to the selected Epic. This is the list of Stories created for the selected Epic. Each list item will show the Story task ID and the Story title. The entire list will look like this:
     ```text
     Epic Details:
     ID:  1
@@ -268,6 +278,7 @@ The Epic Details page consists of 3 primary components:
     [P] Previous Page    [U] Update Epic    [R] Remove Epic    [C] Create a Story    [D] Details on a Story
     ```
     Selecting previous page should bring us back to the previous page -- the Epic List page.
+
     Next, updatable fields of the currently selected Epic are : title, description, and status:
     ```text
     Options:
@@ -334,8 +345,11 @@ The Epic Details page consists of 3 primary components:
     R
     
     Confirm to remove Epic: [1] Epic - Project 1
+    (Note - All Stories under this Epic will also be removed)
     [Y] Yes    [n] No
     ```
+    Note - Removing the Epic should also remove all the Stories tied to that Epic.
+    
     If the currently selected Epic is confirmed to be deleted, the Epic List page should be presented again, now with one less Epic:
     ```text
     Epic List:
@@ -419,12 +433,12 @@ __Bug Bash__
 This is the stage to more thoroughly test out your implementation and fix any additionally discovered bugs.
 
 Make sure your implementation follows these requirements:
-* When you create tasks (Epic/Story), IDs are uniquely assigned.
-* When you create tasks (Epic/Story), `last_task_id` in the database (our JSON file) also gets incremented.
+* When you create a task (Epic/Story), `last_task_id` + 1 is assigned to the Epic or Story as the ID.
+* When you create a task (Epic/Story), `last_task_id` in the database (our JSON file) also gets incremented.
 * When you create/update/delete tasks (Epic/Story), `epics` and/or `stories` in the database (our JSON file) also gets updated accordingly.
 * When you view details on an Epic, all Stories tied to that Epic are listed.
 * When you delete an Epic, all Stories tied to that Epic are also deleted.
-* Your implementation work perfectly with the JSON database design already provided.
+* Your implementation works perfectly with the JSON database design already provided.
 * User can terminate the application at any point, and previous creations, updates and deletions persist.
 * Test your application against the provided Test Cases, and the resulting JSON file matches 100% with expectations.
 * Fix any bugs!
@@ -551,6 +565,7 @@ Steps:
     ```
 
 __Remove Epic__
+
 Steps:
 * `cd` into the root folder of project
     ```text
@@ -608,3 +623,12 @@ Steps:
     ```json
     {"last_task_id":1,"epics":{"0":{"id":0,"title":"New Epic title","description":"New Epic description","status":"OPEN","story_ids":null}},"stories":{}}
     ```
+  
+## Final Message
+Check this! You're now a Go developer! This is a pretty elaborate project for a beginner. You should be proud of your progress if you've gotten this far.
+
+Showcase your implementation and struggles you've faced along the way to others in the Golang Dojo community.
+
+More importantly, teaching is the best way to learn. Any questions posted by others in the Discord channels are opportunities for you to answer and truly internalize your knowledge. 
+
+Congrats! And let's get started with the next modules and corresponding projects! 
