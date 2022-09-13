@@ -8,6 +8,7 @@ import (
 	"io/ioutil"
 	"os"
 	"sort"
+	"strings"
 )
 
 var mode = Prod
@@ -54,7 +55,7 @@ func NewTasksDB() (JsonDB, error) {
 		loadedTasks, err = db.loadTestTasks()
 	}
 	if err != nil {
-		fmt.Println("Error loading tasks")
+		fmt.Println("Error loading tasks", err)
 		return &JsonDBImpl{
 			cached: tasks.Tasks{
 				LastTaskID: tasks.NewTaskID,
@@ -82,16 +83,12 @@ func (db *JsonDBImpl) loadTasksByPath(path string) (tasks.Tasks, error) {
 		Epics: map[int]tasks.Epic{},
 		Stories: map[int]tasks.Story{},
 	}
+	emptyTasksJson, err := json.Marshal(emptyTasks)
 
 	if _, err := os.Stat(path); err != nil {
-		emptyTasksJson, err := json.Marshal(emptyTasks)
-		if err != nil {
-			fmt.Println(err)
-			return emptyTasks, err
-		}
 		err = ioutil.WriteFile(DBFilePath, emptyTasksJson, os.ModePerm)
 		if err != nil {
-			fmt.Println(err)
+			fmt.Println("Error creating new storage.json", err)
 			return emptyTasks, err
 		}
 	}
@@ -100,6 +97,19 @@ func (db *JsonDBImpl) loadTasksByPath(path string) (tasks.Tasks, error) {
 	if err != nil {
 		fmt.Println("Error when opening file: ", err)
 		return emptyTasks, errors.New("error when opening file")
+	}
+
+	if len(strings.Trim(string(content), " ")) == 0 {
+		err = ioutil.WriteFile(DBFilePath, emptyTasksJson, os.ModePerm)
+		if err != nil {
+			fmt.Println("Error initializing empty storage.json", err)
+			return emptyTasks, err
+		}
+		content, err = ioutil.ReadFile(path)
+		if err != nil {
+			fmt.Println("Error reading initialized storage.json", err)
+			return emptyTasks, err
+		}
 	}
 
 	var payload tasks.Tasks
@@ -115,11 +125,12 @@ func (db *JsonDBImpl) loadTasksByPath(path string) (tasks.Tasks, error) {
 func (db *JsonDBImpl) saveTasks(tasks tasks.Tasks) error {
 	tasksJson, err := json.Marshal(tasks)
 	if err != nil {
-		fmt.Println(err)
+		fmt.Println("Error marshalling tasks to be saved", err)
 		return err
 	}
 	err = ioutil.WriteFile(DBFilePath, tasksJson, os.ModePerm)
 	if err != nil {
+		fmt.Println("Error writing tasks to be saved", err)
 		return err
 	}
 	return nil
@@ -130,7 +141,7 @@ func (db *JsonDBImpl) SelectLastTaskID() int {
 }
 
 func (db *JsonDBImpl) SelectEpics() []tasks.Epic {
-	return sortMapByID(db.cached.Epics)
+	return getValuesSortedByKeys(db.cached.Epics)
 }
 
 func (db *JsonDBImpl) SelectEpic(epicID int) (tasks.Epic, bool) {
@@ -144,7 +155,7 @@ func (db *JsonDBImpl) SelectStories(epicID int) []tasks.Story {
 	for _, epicStoryID := range epic.StoryIDs {
 		epicStories[epicStoryID] = db.cached.Stories[epicStoryID]
 	}
-	return sortMapByID(epicStories)
+	return getValuesSortedByKeys(epicStories)
 }
 
 func (db *JsonDBImpl) SelectStory(storyID int) (tasks.Story, bool) {
@@ -180,7 +191,7 @@ func (db *JsonDBImpl) DeleteStory(storyID int) error {
 	return db.invalidateCache()
 }
 
-func sortMapByID[T any](m map[int]T) []T {
+func getValuesSortedByKeys[T any](m map[int]T) []T {
 	keys := make([]int, 0, len(m))
 	for key := range m{
 		keys = append(keys, key)
@@ -197,10 +208,12 @@ func sortMapByID[T any](m map[int]T) []T {
 func (db *JsonDBImpl) invalidateCache() error {
 	err := db.saveTasks(db.cached)
 	if err != nil {
+		fmt.Println("Error saving tasks", err)
 		return err
 	}
 	reloaded, err := db.loadTasks()
 	if err != nil {
+		fmt.Println("Error loading tasks", err)
 		return err
 	}
 

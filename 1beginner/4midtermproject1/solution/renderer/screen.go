@@ -20,7 +20,7 @@ type EpicList struct {
 func (s EpicList) show() {
 	fmt.Printf("\nEpic List:\n")
 	for _, epic := range R.db.SelectEpics() {
-		fmt.Printf("[%v] %v\n", epic.ID, epic.Title)
+		fmt.Printf("[%v][%v] %v\n", epic.ID, epic.Status, epic.Title)
 	}
 	fmt.Printf("\n\nOptions:\n")
 
@@ -59,7 +59,7 @@ func (e EpicDetails) show() {
 
 	fmt.Printf("\nStories:\n")
 	for _, story := range e.Ss {
-		fmt.Printf("[%v] %v\n", story.ID, story.Title)
+		fmt.Printf("[%v][%v] %v\n", story.ID, story.Status, story.Title)
 	}
 
 	fmt.Printf("\nOptions:\n")

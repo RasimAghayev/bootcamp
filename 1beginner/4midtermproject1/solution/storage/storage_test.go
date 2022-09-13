@@ -43,9 +43,9 @@ func TestNewTasksDB(t *testing.T) {
 	assert.NotEqual(t, lastTaskID, tasks.NewTaskID)
 	epics := db.SelectEpics()
 	epicStories := db.SelectStories(epics[0].ID)
-	assert.Equal(t, sortMapByID(testTasks.Epics), epics)
+	assert.Equal(t, getValuesSortedByKeys(testTasks.Epics), epics)
 	assert.NotEmpty(t, epics)
-	assert.Equal(t, sortMapByID(testTasks.Stories), epicStories)
+	assert.Equal(t, getValuesSortedByKeys(testTasks.Stories), epicStories)
 	assert.NotEmpty(t, epicStories)
 }
 

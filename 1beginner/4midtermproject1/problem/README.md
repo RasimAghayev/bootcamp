@@ -170,9 +170,9 @@ The Epic List page consists of 2 primary components:
 1. List of Epics. This is the list of Epics created. Each list item will show the Epic task ID and the Epic title. The entire list will look like this:
     ```text
     Epic List:
-    [1] Epic - Project 1 for the Bootcamp
-    [2] Epic - Project 2 for the Bootcamp
-    [3] Epic - Project 3 for the Bootcamp
+    [1][IN_PROGRESS] Epic - Project 1 for the Bootcamp
+    [4][OPEN] Epic - Project 2 for the Bootcamp
+    [5][OPEN] Epic - Project 3 for the Bootcamp
     ```
     This list should be printed out as `stdout`, which can be achieved using `fmt.Println()` or `fmt.Printf()`.
 
@@ -180,9 +180,9 @@ The Epic List page consists of 2 primary components:
     
     ```text
     Epic List:
-    [1] Epic - Project 1 for the Bootcamp
-    [4] Epic - Project 2 for the Bootcamp
-    [5] Epic - Project 3 for the Bootcamp
+    [1][IN_PROGRESS] Epic - Project 1 for the Bootcamp
+    [4][OPEN] Epic - Project 2 for the Bootcamp
+    [5][OPEN] Epic - Project 3 for the Bootcamp
    
     Options:
     [C] Create an Epic    [D] Details on an Epic
@@ -210,21 +210,21 @@ The Epic List page consists of 2 primary components:
     ```
     After a new Epic is created, the Epic List page will be presented again:
     ```text
-        Epic List:
-        [1] Epic - Project 1 for the Bootcamp
-        [4] Epic - Project 2 for the Bootcamp
-        [5] Epic - Project 3 for the Bootcamp
-        [6] Epic - New Epic title
+    Epic List:
+    [1][IN_PROGRESS] Epic - Project 1 for the Bootcamp
+    [4][OPEN] Epic - Project 2 for the Bootcamp
+    [5][OPEN] Epic - Project 3 for the Bootcamp
+    [6][OPEN] Epic - New Epic title
        
-        Options:
-        [C] Create an Epic    [D] Details on an Epic
+    Options:
+    [C] Create an Epic    [D] Details on an Epic
     ```
     Alternatively, user can select to view more details on one of the listed Epics as follows:
     ```text
     Epic List:
-    [1] Epic - Project 1 for the Bootcamp
-    [4] Epic - Project 2 for the Bootcamp
-    [5] Epic - Project 3 for the Bootcamp
+    [1][IN_PROGRESS] Epic - Project 1 for the Bootcamp
+    [4][OPEN] Epic - Project 2 for the Bootcamp
+    [5][OPEN] Epic - Project 3 for the Bootcamp
    
     Options:
     [C] Create an Epic    [D] Details on an Epic
@@ -258,8 +258,8 @@ The Epic Details page consists of 3 primary components:
     Status:  IN_PROGRESS
    
     Stories:
-    [2] Story - Project 1 Solution
-    [3] Story - Project 1 README
+    [2][OPEN] Story - Project 1 Solution
+    [3][OPEN] Story - Project 1 README
     ```
     
 3. Further navigation. This is a list of options for the user to further navigate through the application. The user can: go back the previous page, update the currently selected Epic, remove the currently selected Epic, create a new Story tied to this Epic, or view more details on one of the Stories listed above:
@@ -271,8 +271,8 @@ The Epic Details page consists of 3 primary components:
     Status:  IN_PROGRESS
    
     Stories:
-    [2] Story - Project 1 Solution
-    [3] Story - Project 1 README
+    [2][OPEN] Story - Project 1 Solution
+    [3][OPEN] Story - Project 1 README
    
     Options:
     [P] Previous Page    [U] Update Epic    [R] Remove Epic    [C] Create a Story    [D] Details on a Story
@@ -336,7 +336,7 @@ The Epic Details page consists of 3 primary components:
     [P] Previous Page    [U] Update Epic    [R] Remove Epic    [C] Create a Story    [D] Details on a Story
     ```
 
-    Next, when removing the currently selected Epic, there needs to be a confirmation :
+    Next, when removing the currently selected Epic, there needs to be a confirmation:
     ```text
     Options:
     [P] Previous Page    [U] Update Epic    [R] Remove Epic    [C] Create a Story    [D] Details on a Story    
@@ -353,8 +353,8 @@ The Epic Details page consists of 3 primary components:
     If the currently selected Epic is confirmed to be deleted, the Epic List page should be presented again, now with one less Epic:
     ```text
     Epic List:
-    [4] Epic - Project 2 for the Bootcamp
-    [5] Epic - Project 3 for the Bootcamp
+    [4][OPEN] Epic - Project 2 for the Bootcamp
+    [5][OPEN] Epic - Project 3 for the Bootcamp
     ```
     There should be similar prompts when creating a new Story tied to the currently selected Epic:
     ```text
@@ -379,9 +379,9 @@ The Epic Details page consists of 3 primary components:
     Status:  OPEN
     
     Stories:
-    [7] Story - Project 2 Solution
-    [8] Story - Project 2 README
-    [9] New Story title
+    [7][OPEN] Story - Project 2 Solution
+    [8][OPEN] Story - Project 2 README
+    [9][OPEN] New Story title
     
     Options:
     [P] Previous Page    [U] Update Epic    [R] Remove Epic    [C] Create a Story    [D] Details on a Story    
