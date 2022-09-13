@@ -18,9 +18,7 @@ Here's a list of Frequently Asked Questions:
 
 __Will there a template to build the project on top of?__
 
-Yes. You should be able to easily find the corresponding repository, which provides you the basic template to get started.
-
-// Todo - more instructions for the repository
+Yes. In the same folder as this README, you will find the corresponding templates to get started with. There are additional README's in those template folders to give your further instructions. 
 
 __Should my implementation look exactly like the solution?__
 
@@ -126,7 +124,24 @@ Here are the todos for Stage 1:
 
 __1. Translate the JSON above into Go objects.__
 
-// Todo - Refactor to provide more context
+Based on the above JSON file, we know this is the structure for Epic and Story:
+```
+Epic {
+    ID
+    Title
+    Description
+    Status
+    StoryIDs
+}
+
+Story {
+    ID
+    Title
+    Description
+    Status
+}
+```
+Please translate this structure into Go structs.
 
 For example, we will need to create a Go struct to represent Story, which consists of `id`, `title`, `description` and `status`.
 
@@ -139,6 +154,7 @@ type Story struct {
 	Status string
 }
 ```
+Hint - type declaration may be useful here.
 
 __2. Create CRUD for Epics and Stories.__
 
