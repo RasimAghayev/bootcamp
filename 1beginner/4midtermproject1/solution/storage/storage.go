@@ -77,25 +77,36 @@ func (db *JsonDBImpl) loadTasks() (tasks.Tasks, error) {
 }
 
 func (db *JsonDBImpl) loadTasksByPath(path string) (tasks.Tasks, error) {
+	emptyTasks := tasks.Tasks{
+		LastTaskID: tasks.NewTaskID,
+		Epics: map[int]tasks.Epic{},
+		Stories: map[int]tasks.Story{},
+	}
+
+	if _, err := os.Stat(path); err != nil {
+		emptyTasksJson, err := json.Marshal(emptyTasks)
+		if err != nil {
+			fmt.Println(err)
+			return emptyTasks, err
+		}
+		err = ioutil.WriteFile(DBFilePath, emptyTasksJson, os.ModePerm)
+		if err != nil {
+			fmt.Println(err)
+			return emptyTasks, err
+		}
+	}
+
 	content, err := ioutil.ReadFile(path)
 	if err != nil {
 		fmt.Println("Error when opening file: ", err)
-		return tasks.Tasks{
-			LastTaskID: tasks.NewTaskID,
-			Epics: map[int]tasks.Epic{},
-			Stories: map[int]tasks.Story{},
-		}, errors.New("error when opening file")
+		return emptyTasks, errors.New("error when opening file")
 	}
 
 	var payload tasks.Tasks
 	err = json.Unmarshal(content, &payload)
 	if err != nil {
 		fmt.Println("Error during unmarshal(): ", err)
-		return tasks.Tasks{
-			LastTaskID: tasks.NewTaskID,
-			Epics: map[int]tasks.Epic{},
-			Stories: map[int]tasks.Story{},
-		}, errors.New("error during unmarshall")
+		return emptyTasks, errors.New("error during unmarshall")
 	}
 
 	return payload, nil

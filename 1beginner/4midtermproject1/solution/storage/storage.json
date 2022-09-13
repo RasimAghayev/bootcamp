@@ -1,1 +1,1 @@
-{"last_task_id":1,"epics":{"0":{"id":0,"title":"New Epic title","description":"New Epic description","status":"OPEN","story_ids":[1]}},"stories":{"1":{"id":1,"title":"Update Story title","description":"Update Story description","status":"IN_PROGRESS"}}}
+{"last_task_id":0,"epics":{"0":{"id":0,"title":"New Epic title","description":"New Epic description","status":"OPEN","story_ids":null}},"stories":{}}

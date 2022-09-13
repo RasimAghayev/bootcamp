@@ -127,7 +127,7 @@ func (n *NavigatorImpl) updateEpic() error {
 	case "S":
 		fmt.Println("\nCurrent Epic status: ")
 		fmt.Println(epicDetails.E.Status)
-		fmt.Println("New Epic status: [O] Open    [I] InProgress    [R] Resolved    [C] Closed")
+		fmt.Println("New Epic status: [O] OPEN    [I] IN_PROGRESS    [R] RESOLVED    [C] CLOSED")
 		var input string
 		_, err := fmt.Scan(&input)
 		if err != nil {
@@ -313,7 +313,7 @@ func (n *NavigatorImpl) updateEpicStory() error {
 	case "S":
 		fmt.Println("Current status: ")
 		fmt.Println(storyDetails.S.Status)
-		fmt.Println("New status: [O] Open    [I] InProgress    [R] Resolved    [C] Closed")
+		fmt.Println("New status: [O] OPEN    [I] IN_PROGRESS    [R] RESOLVED    [C] CLOSED")
 		var input string
 		_, err := fmt.Scan(&input)
 		if err != nil {
