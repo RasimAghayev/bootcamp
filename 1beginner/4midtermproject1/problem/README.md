@@ -153,12 +153,14 @@ Depending on your exactly implementations, you could also select a list instead 
 ### Stage 2
 __Navigation for Epics and Stories__
 
-Here are the navigable screens/pages for this project:
+Here are the navigable pages for this project:
 * Epic List
 * Epic Details
 * Story Details
 
-The Epic List screen consists of 2 primary components:
+__Epic List__
+
+The Epic List page consists of 2 primary components:
 1. List of Epics. This is the list of Epics created. Each list item will show the Epic task ID and the Epic Title. The entire list will look like this:
     ```text
     Epic List:
@@ -196,7 +198,7 @@ The Epic List screen consists of 2 primary components:
     Please enter Epic description:
     "New Epic description"
     ```
-    After a new Epic is created, the Epic List screen will be presented again:
+    After a new Epic is created, the Epic List page will be presented again:
     ```text
         Epic List:
         [1] Epic - Project 1 for the Bootcamp
@@ -223,11 +225,13 @@ The Epic List screen consists of 2 primary components:
     Please select Epic ID:
     1
     ```
-    After an Epic is selected for more details. The Epic Details screen will be presented next.
+    After an Epic is selected for more details. The Epic Details page will be presented next.
 
-The Epic Details screen consists of 3 primary components:
+__Epic Details__
 
-1. Details on the selected Epic (selected from the previous Epic List screen). Details on the selected Epic, such as title, description, etc. will be listed like this:
+The Epic Details page consists of 3 primary components:
+
+1. Details on the selected Epic (selected from the previous Epic List page). Details on the selected Epic, such as title, description, etc. will be listed like this:
     ```text
     Epic Details:
     ID:  1
@@ -248,7 +252,7 @@ The Epic Details screen consists of 3 primary components:
     [3] Story - Project 1 README
     ```
     
-3. Further navigation. This is a list of options for the user to further navigate through the application. The user can: go back the previous screen, update the currently selected Epic, remove the currently selected Epic, create a new Story tied to this Epic, or view more details on one of the Stories listed above:
+3. Further navigation. This is a list of options for the user to further navigate through the application. The user can: go back the previous page, update the currently selected Epic, remove the currently selected Epic, create a new Story tied to this Epic, or view more details on one of the Stories listed above:
     ```text
     Epic Details:
     ID:  1
@@ -263,7 +267,8 @@ The Epic Details screen consists of 3 primary components:
     Options:
     [P] Previous Page    [U] Update Epic    [R] Remove Epic    [C] Create a Story    [D] Details on a Story
     ```
-    Updatable fields of the currently selected Epic are : title, description, and status:
+    Selecting previous page should bring us back to the previous page -- the Epic List page.
+    Next, updatable fields of the currently selected Epic are : title, description, and status:
     ```text
     Options:
     [P] Previous Page    [U] Update Epic    [R] Remove Epic    [C] Create a Story    [D] Details on a Story
@@ -331,7 +336,7 @@ The Epic Details screen consists of 3 primary components:
     Confirm to remove Epic: [1] Epic - Project 1
     [Y] Yes    [n] No
     ```
-    If the currently selected Epic is confirmed to be deleted, the Epic List screen should be presented again, now with one less Epic:
+    If the currently selected Epic is confirmed to be deleted, the Epic List page should be presented again, now with one less Epic:
     ```text
     Epic List:
     [4] Epic - Project 2 for the Bootcamp
@@ -351,7 +356,7 @@ The Epic Details screen consists of 3 primary components:
     Please enter Story description:
     "New Story description"
     ```
-    After a new Story is created, we should see Epic Details screen again:
+    After a new Story is created, we should see Epic Details page again:
     ```text
     Epic Details:
     ID:  4
@@ -380,9 +385,11 @@ The Epic Details screen consists of 3 primary components:
     ```
     And the Story Details should be presented next.
 
-The Story Details screen consists of 3 primary components:
+__Story Details__
 
-1. Details on the selected Story (selected from the previous Epic Details screen). Details on the selected Story, such as title, description, etc. will be listed like this:
+The Story Details page consists of 2 primary components:
+
+1. Details on the selected Story (selected from the previous Epic Details page). Details on the selected Story, such as title, description, etc. will be listed like this:
 
     ```text
     Story Details:
@@ -391,7 +398,7 @@ The Story Details screen consists of 3 primary components:
     Description:  New Story description
     Status:  OPEN
     ```
-2. Further navigation. Options are similar to the Epic Details screen:
+2. Further navigation. Options are similar to the Epic Details page:
 
     ```text
     Story Details:
@@ -403,6 +410,7 @@ The Story Details screen consists of 3 primary components:
     Options:
     [P] Previous Page    [U] Update Story    [R] Remove Story
     ```
+    Selecting previous page should bring us back to the previous page -- the Epic Details page.
     Updating and removing Story options should operate similarly to updating and remove Epic options. 
 
 ### Stage 3
