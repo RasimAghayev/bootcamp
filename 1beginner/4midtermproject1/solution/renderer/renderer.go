@@ -21,7 +21,7 @@ func init() {
 	R = Renderer{
 		db: db,
 		n: &NavigatorImpl{
-			CurrentScreen: newEpicList(),
+			CurrentPage: newEpicList(),
 		},
 	}
 }

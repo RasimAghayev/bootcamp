@@ -12,71 +12,71 @@ type Navigator interface {
 }
 
 type NavigatorImpl struct {
-	CurrentScreen Screen
+	CurrentPage Page
 }
 
 func (n *NavigatorImpl) show() error {
-	n.CurrentScreen.show()
+	n.CurrentPage.show()
 	return nil
 }
 
 func (n *NavigatorImpl) createEpic() error {
-	// todo
-	n.CurrentScreen = newEpicList()
+	// Todo
+	n.CurrentPage = newEpicList()
 	return nil
 }
 
 func (n *NavigatorImpl) viewEpicDetails() error {
-	// todo
+	// Todo
 	var epic tasks.Epic
 	var epicStories []tasks.Story
-	n.CurrentScreen = newEpicDetails(epic, epicStories)
+	n.CurrentPage = newEpicDetails(epic, epicStories)
 	return nil
 }
 
 func (n *NavigatorImpl) updateEpic() error {
-	// todo
+	// Todo
 	var updatedEpic tasks.Epic
 	var updatedEpicStories []tasks.Story
-	n.CurrentScreen = newEpicDetails(updatedEpic, updatedEpicStories)
+	n.CurrentPage = newEpicDetails(updatedEpic, updatedEpicStories)
 	return nil
 }
 
 func (n *NavigatorImpl) removeEpic() error {
-	// todo
-	n.CurrentScreen = newEpicList()
+	// Todo
+	n.CurrentPage = newEpicList()
 	return nil
 }
 
 func (n *NavigatorImpl) createEpicStory() error {
-	// todo
+	// Todo
 	var updatedEpic tasks.Epic
 	var updatedEpicStories []tasks.Story
-	n.CurrentScreen = newEpicDetails(updatedEpic, updatedEpicStories)
+	n.CurrentPage = newEpicDetails(updatedEpic, updatedEpicStories)
 	return nil
 }
 
 func (n *NavigatorImpl) storyDetails() error {
-	// todo
+	// Todo
 	var epic tasks.Epic
 	var epicStory tasks.Story
-	n.CurrentScreen = newStoryDetails(epic, epicStory)
+	n.CurrentPage = newStoryDetails(epic, epicStory)
 	return nil
 }
 
 func (n *NavigatorImpl) updateEpicStory() error {
-	// todo
+	// Todo
 	var updatedEpic tasks.Epic
 	var updatedEpicStory tasks.Story
-	n.CurrentScreen = newStoryDetails(updatedEpic, updatedEpicStory)
+	n.CurrentPage = newStoryDetails(updatedEpic, updatedEpicStory)
 	return nil
 }
 
 func (n *NavigatorImpl) removeEpicStory() error {
-	// todo
+	// Todo
 	var updatedEpic tasks.Epic
 	var updatedEpicStories []tasks.Story
-	n.CurrentScreen = newEpicDetails(updatedEpic, updatedEpicStories)
+	n.CurrentPage = newEpicDetails(updatedEpic, updatedEpicStories)
 	return nil
 }
 
@@ -87,7 +87,7 @@ func (n *NavigatorImpl) navigate() error {
 	if err != nil {
 		return err
 	}
-	switch n.CurrentScreen.(type) {
+	switch n.CurrentPage.(type) {
 	case EpicList:
 		switch input {
 		case "C":
@@ -100,7 +100,7 @@ func (n *NavigatorImpl) navigate() error {
 	case EpicDetails:
 		switch input {
 		case "P":
-			n.CurrentScreen = newEpicList()
+			n.CurrentPage = newEpicList()
 		case "U":
 			return n.updateEpic()
 		case "R":
@@ -113,14 +113,14 @@ func (n *NavigatorImpl) navigate() error {
 			fmt.Println("Please select from available options.")
 		}
 	case StoryDetails:
-		storyDetails, ok := n.CurrentScreen.(StoryDetails)
+		storyDetails, ok := n.CurrentPage.(StoryDetails)
 		if !ok {
 			return errors.New("error asserting EpicDetails")
 		}
 
 		switch input {
 		case "P":
-			n.CurrentScreen = newEpicDetails(storyDetails.E, R.db.SelectStories(storyDetails.E.ID))
+			n.CurrentPage = newEpicDetails(storyDetails.E, R.db.SelectStories(storyDetails.E.ID))
 		case "U":
 			return n.updateEpicStory()
 		case "R":

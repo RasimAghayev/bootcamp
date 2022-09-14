@@ -137,7 +137,7 @@ func (db *JsonDBImpl) saveTasks(tasks tasks.Tasks) error {
 }
 
 func (db *JsonDBImpl) SelectLastTaskID() int {
-	// todo
+	// Todo
 	return -1
 }
 
@@ -146,38 +146,38 @@ func (db *JsonDBImpl) SelectEpics() []tasks.Epic {
 }
 
 func (db *JsonDBImpl) SelectEpic(epicID int) (tasks.Epic, bool) {
-	// todo
+	// Todo
 	return tasks.Epic{}, false
 }
 
 func (db *JsonDBImpl) SelectStories(epicID int) []tasks.Story {
 	epicStories := make(map[int]tasks.Story)
-	// todo
+	// Todo
 	return getValuesSortedByKeys(epicStories)
 }
 
 func (db *JsonDBImpl) SelectStory(storyID int) (tasks.Story, bool) {
-	// todo
+	// Todo
 	return tasks.Story{}, false
 }
 
 func (db *JsonDBImpl) UpsertEpic(epic tasks.Epic) (tasks.Epic, error) {
-	// todo
+	// Todo
 	return tasks.Epic{}, errors.New("not implemented")
 }
 
 func (db *JsonDBImpl) UpsertStory(story tasks.Story) (tasks.Story, error) {
-	// todo
+	// Todo
 	return tasks.Story{}, errors.New("not implemented")
 }
 
 func (db *JsonDBImpl) DeleteEpic(epicID int) error {
-	// todo
+	// Todo
 	return errors.New("not implemented")
 }
 
 func (db *JsonDBImpl) DeleteStory(storyID int) error {
-	// todo
+	// Todo
 	return errors.New("not implemented")
 }
 

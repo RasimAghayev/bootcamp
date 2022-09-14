@@ -9,11 +9,11 @@ const (
 )
 
 type Epic struct {
-	// todo
+	// Todo
 }
 
 type Story struct {
-	// todo
+	// Todo
 }
 
 type Tasks struct {

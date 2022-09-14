@@ -1,11 +1,10 @@
 package renderer
 
 import (
-	"fmt"
-	"gitlab.com/golangdojo/bootcamp/1beginner/4midtermproject1/solution/tasks"
+	"gitlab.com/golangdojo/bootcamp/1beginner/4midtermproject1/problem/stage2/tasks"
 )
 
-type Screen interface {
+type Page interface {
 	show()
 }
 
@@ -18,16 +17,7 @@ type EpicList struct {
 }
 
 func (s EpicList) show() {
-	fmt.Printf("\nEpic List:\n")
-	for _, epic := range R.db.SelectEpics() {
-		fmt.Printf("[%v][%v] %v\n", epic.ID, epic.Status, epic.Title)
-	}
-	fmt.Printf("\n\nOptions:\n")
-
-	for _, button := range s.Bs.DisplayText {
-		fmt.Printf("%v    ", button)
-	}
-	fmt.Printf("\n\n")
+	// Todo
 }
 
 func newEpicList() EpicList {
@@ -51,23 +41,7 @@ type EpicDetails struct {
 }
 
 func (e EpicDetails) show() {
-	fmt.Printf("\nEpic Details:\n")
-	fmt.Println("ID: ", e.E.ID)
-	fmt.Println("Title: ", e.E.Title)
-	fmt.Println("Description: ", e.E.Description)
-	fmt.Println("Status: ", e.E.Status)
-
-	fmt.Printf("\nStories:\n")
-	for _, story := range e.Ss {
-		fmt.Printf("[%v][%v] %v\n", story.ID, story.Status, story.Title)
-	}
-
-	fmt.Printf("\nOptions:\n")
-
-	for _, button := range e.Bs.DisplayText {
-		fmt.Printf("%v    ", button)
-	}
-	fmt.Printf("\n\n")
+	// Todo
 }
 
 func newEpicDetails(e tasks.Epic, ss []tasks.Story) EpicDetails {
@@ -96,18 +70,7 @@ type StoryDetails struct {
 }
 
 func (s StoryDetails) show() {
-	fmt.Printf("\nStory Details:\n")
-	fmt.Println("ID: ", s.S.ID)
-	fmt.Println("Title: ", s.S.Title)
-	fmt.Println("Description: ", s.S.Description)
-	fmt.Println("Status: ", s.S.Status)
-
-	fmt.Printf("\nOptions:\n")
-
-	for _, button := range s.Bs.DisplayText {
-		fmt.Printf("%v    ", button)
-	}
-	fmt.Printf("\n\n")
+	// Todo
 }
 
 func newStoryDetails(e tasks.Epic, s tasks.Story) StoryDetails {

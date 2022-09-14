@@ -13,11 +13,11 @@ type Navigator interface {
 }
 
 type NavigatorImpl struct {
-	CurrentScreen Screen
+	CurrentPage Page
 }
 
 func (n *NavigatorImpl) show() error {
-	n.CurrentScreen.show()
+	n.CurrentPage.show()
 	return nil
 }
 
@@ -46,7 +46,7 @@ func (n *NavigatorImpl) createEpic() error {
 		fmt.Println("Error upserting initialize Epic")
 		return err
 	}
-	n.CurrentScreen = newEpicList()
+	n.CurrentPage = newEpicList()
 	return nil
 }
 
@@ -73,12 +73,12 @@ func (n *NavigatorImpl) viewEpicDetails() error {
 
 	stories := R.db.SelectStories(epicId)
 
-	n.CurrentScreen = newEpicDetails(epic, stories)
+	n.CurrentPage = newEpicDetails(epic, stories)
 	return nil
 }
 
 func (n *NavigatorImpl) updateEpic() error {
-	epicDetails, ok := n.CurrentScreen.(EpicDetails)
+	epicDetails, ok := n.CurrentPage.(EpicDetails)
 	if !ok {
 		return errors.New("error asserting EpicDetails")
 	}
@@ -152,12 +152,12 @@ func (n *NavigatorImpl) updateEpic() error {
 		fmt.Println("Error upserting initialize Epic.")
 		return err
 	}
-	n.CurrentScreen = newEpicDetails(newEpic, epicDetails.Ss)
+	n.CurrentPage = newEpicDetails(newEpic, epicDetails.Ss)
 	return nil
 }
 
 func (n *NavigatorImpl) removeEpic() error {
-	epicDetails, ok := n.CurrentScreen.(EpicDetails)
+	epicDetails, ok := n.CurrentPage.(EpicDetails)
 	if !ok {
 		return errors.New("error asserting EpicDetails")
 	}
@@ -188,12 +188,12 @@ func (n *NavigatorImpl) removeEpic() error {
 		fmt.Println("Error deleting Epic.")
 		return err
 	}
-	n.CurrentScreen = newEpicList()
+	n.CurrentPage = newEpicList()
 	return nil
 }
 
 func (n *NavigatorImpl) createEpicStory() error {
-	epicDetails, ok := n.CurrentScreen.(EpicDetails)
+	epicDetails, ok := n.CurrentPage.(EpicDetails)
 	if !ok {
 		return errors.New("error asserting EpicDetails")
 	}
@@ -239,12 +239,12 @@ func (n *NavigatorImpl) createEpicStory() error {
 		fmt.Println("Error upserting initialize Epic")
 		return err
 	}
-	n.CurrentScreen = newEpicDetails(updatedEpic, R.db.SelectStories(updatedEpic.ID))
+	n.CurrentPage = newEpicDetails(updatedEpic, R.db.SelectStories(updatedEpic.ID))
 	return nil
 }
 
 func (n *NavigatorImpl) storyDetails() error {
-	epicDetails, ok := n.CurrentScreen.(EpicDetails)
+	epicDetails, ok := n.CurrentPage.(EpicDetails)
 	if !ok {
 		return errors.New("error asserting EpicDetails")
 	}
@@ -261,12 +261,12 @@ func (n *NavigatorImpl) storyDetails() error {
 		fmt.Println("No matching Story ID.")
 		return nil
 	}
-	n.CurrentScreen = newStoryDetails(epicDetails.E, story)
+	n.CurrentPage = newStoryDetails(epicDetails.E, story)
 	return nil
 }
 
 func (n *NavigatorImpl) updateEpicStory() error {
-	storyDetails, ok := n.CurrentScreen.(StoryDetails)
+	storyDetails, ok := n.CurrentPage.(StoryDetails)
 	if !ok {
 		return errors.New("error asserting EpicDetails")
 	}
@@ -339,12 +339,12 @@ func (n *NavigatorImpl) updateEpicStory() error {
 		fmt.Println("Error upserting initialize story")
 		return err
 	}
-	n.CurrentScreen = newStoryDetails(storyDetails.E, newStory)
+	n.CurrentPage = newStoryDetails(storyDetails.E, newStory)
 	return nil
 }
 
 func (n *NavigatorImpl) removeEpicStory() error {
-	storyDetails, ok := n.CurrentScreen.(StoryDetails)
+	storyDetails, ok := n.CurrentPage.(StoryDetails)
 	if !ok {
 		return errors.New("error asserting EpicDetails")
 	}
@@ -388,7 +388,7 @@ func (n *NavigatorImpl) removeEpicStory() error {
 		return err
 	}
 
-	n.CurrentScreen = newEpicDetails(newEpic, R.db.SelectStories(storyDetails.E.ID))
+	n.CurrentPage = newEpicDetails(newEpic, R.db.SelectStories(storyDetails.E.ID))
 	return nil
 }
 
@@ -399,7 +399,7 @@ func (n *NavigatorImpl) navigate() error {
 	if err != nil {
 		return err
 	}
-	switch n.CurrentScreen.(type) {
+	switch n.CurrentPage.(type) {
 	case EpicList:
 		switch input {
 		case "C":
@@ -412,7 +412,7 @@ func (n *NavigatorImpl) navigate() error {
 	case EpicDetails:
 		switch input {
 		case "P":
-			n.CurrentScreen = newEpicList()
+			n.CurrentPage = newEpicList()
 		case "U":
 			return n.updateEpic()
 		case "R":
@@ -425,14 +425,14 @@ func (n *NavigatorImpl) navigate() error {
 			fmt.Println("Please select from available options.")
 		}
 	case StoryDetails:
-		storyDetails, ok := n.CurrentScreen.(StoryDetails)
+		storyDetails, ok := n.CurrentPage.(StoryDetails)
 		if !ok {
 			return errors.New("error asserting EpicDetails")
 		}
 
 		switch input {
 		case "P":
-			n.CurrentScreen = newEpicDetails(storyDetails.E, R.db.SelectStories(storyDetails.E.ID))
+			n.CurrentPage = newEpicDetails(storyDetails.E, R.db.SelectStories(storyDetails.E.ID))
 		case "U":
 			return n.updateEpicStory()
 		case "R":

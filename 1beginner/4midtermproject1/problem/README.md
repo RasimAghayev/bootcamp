@@ -41,7 +41,7 @@ Database, storage and persistence are often used interchangeably. They represent
 
 __CRUD & DAO__
 
-CRUD stands for actions of creation, read, update & deletion. DAO is often the interface in the application to perform those actions against the database. 
+CRUD stands for actions of creation, read, update & deletion. DAO is often the interface in the application to perform these actions against the database. 
 
 __JIRA, Epic & Story__
 
@@ -641,7 +641,9 @@ Steps:
     ```
   
 ## Final Message
-Check this! You're now a Go developer! This is a pretty elaborate project for a beginner. You should be proud of your progress if you've gotten this far.
+Check this -- you're a Go developer now!
+
+This is a pretty elaborate project for a beginner. You should be proud of your progress if you've gotten this far.
 
 Showcase your implementation and struggles you've faced along the way to others in the Golang Dojo community.
 
