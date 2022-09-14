@@ -68,4 +68,4 @@ Finally, everything gets kicked off in `main/main.go`.
 ### Todos
 There are `// Todo`'s throughout the template, which you're expected to complete. Again, keep in mind the template structure isn't the ONLY way of implementation. If you feel certain components should be rearranged, do so!
 
-Also, consider discussing why you like (or didn't like) the approach the template suggests with others in the Discord Bootcamp channels!   
+Also, consider discussing why you like (or didn't like) the approach the template suggests with others in the Bootcamp Discord channels!   
