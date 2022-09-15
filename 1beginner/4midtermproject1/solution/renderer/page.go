@@ -14,12 +14,13 @@ type Buttons struct {
 }
 
 type EpicList struct {
+	Es []tasks.Epic
 	Bs Buttons
 }
 
 func (s EpicList) show() {
 	fmt.Printf("\nEpic List:\n")
-	for _, epic := range R.db.SelectEpics() {
+	for _, epic := range s.Es {
 		fmt.Printf("[%v][%v] %v\n", epic.ID, epic.Status, epic.Title)
 	}
 	fmt.Printf("\n\nOptions:\n")
@@ -30,8 +31,9 @@ func (s EpicList) show() {
 	fmt.Printf("\n\n")
 }
 
-func newEpicList() EpicList {
+func newEpicList(es []tasks.Epic) EpicList {
 	el := EpicList{
+		Es: es,
 		Bs: epicListButtons,
 	}
 	return el

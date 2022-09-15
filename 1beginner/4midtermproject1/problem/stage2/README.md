@@ -53,7 +53,7 @@ In `renderer/navigator.go`, there's the `Navigator` interface with `show()` and 
 
 `Navigator.show()` shows Epic/Story information, prompts, buttons etc. of the `CurrentPage`.
 
-`Navigator.navigate()` helps navigate through different pages based on user input. 
+`Navigator.navigate()` helps navigate through different pages based on user input.
 
 ### Renderer
 

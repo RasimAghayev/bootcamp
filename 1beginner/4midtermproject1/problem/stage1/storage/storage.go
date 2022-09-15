@@ -34,50 +34,60 @@ type JsonDB interface {
 	DeleteStory(storyID int) error
 }
 
+var DB JsonDB
+
+func init() {
+	dbImpl := JsonDBImpl{}
+	err := dbImpl.loadTasks()
+	if err != nil {
+		fmt.Println("Error initializing DB", err)
+		return
+	}
+
+	DB = &dbImpl
+}
+
 type JsonDBImpl struct {
 	cached tasks.Tasks
 }
 
-func NewTasksDB() (JsonDB, error) {
-	db := JsonDBImpl{
-		cached: tasks.Tasks{
-			LastTaskID: tasks.NewTaskID,
-			Epics: map[int]tasks.Epic{},
-			Stories: map[int]tasks.Story{},
-		},
+func (db *JsonDBImpl) loadTasks() error {
+	emptyTasks := tasks.Tasks{
+		LastTaskID: tasks.NewTaskID,
+		Epics: map[int]tasks.Epic{},
+		Stories: map[int]tasks.Story{},
 	}
-	var loadedTasks tasks.Tasks
-	var err error
+	db.cached = emptyTasks
+
 	switch mode {
 	case Prod:
-		loadedTasks, err = db.loadTasks()
+		initTasks, err := initProdDB()
+		if err != nil {
+			fmt.Println("Error initializing Prod DB", err)
+			return err
+		}
+		db.cached = initTasks
 	case Test:
-		loadedTasks, err = db.loadTestTasks()
-	}
-	if err != nil {
+		initTasks, err := initTestDB()
+		if err != nil {
+			fmt.Println("Error initializing Test DB", err)
+			return err
+		}
+		db.cached = initTasks
+		err = db.saveTasks()
+		if err != nil {
+			fmt.Println("Error saving test tasks", err)
+			return err
+		}
+	default:
+		err := errors.New("error asserting mode")
 		fmt.Println("Error loading tasks", err)
-		return &JsonDBImpl{
-			cached: tasks.Tasks{
-				LastTaskID: tasks.NewTaskID,
-				Epics: map[int]tasks.Epic{},
-				Stories: map[int]tasks.Story{},
-			},
-		}, err
+		return err
 	}
-
-	db.cached = loadedTasks
-	return &db, nil
+	return nil
 }
 
-func (db *JsonDBImpl) loadTestTasks() (tasks.Tasks, error) {
-	return db.loadTasksByPath(TestDataFilePath)
-}
-
-func (db *JsonDBImpl) loadTasks() (tasks.Tasks, error) {
-	return db.loadTasksByPath(DBFilePath)
-}
-
-func (db *JsonDBImpl) loadTasksByPath(path string) (tasks.Tasks, error) {
+func initProdDB() (tasks.Tasks, error) {
 	emptyTasks := tasks.Tasks{
 		LastTaskID: tasks.NewTaskID,
 		Epics: map[int]tasks.Epic{},
@@ -85,7 +95,7 @@ func (db *JsonDBImpl) loadTasksByPath(path string) (tasks.Tasks, error) {
 	}
 	emptyTasksJson, err := json.Marshal(emptyTasks)
 
-	if _, err := os.Stat(path); err != nil {
+	if _, err := os.Stat(DBFilePath); err != nil {
 		err = ioutil.WriteFile(DBFilePath, emptyTasksJson, os.ModePerm)
 		if err != nil {
 			fmt.Println("Error creating new storage.json", err)
@@ -93,10 +103,10 @@ func (db *JsonDBImpl) loadTasksByPath(path string) (tasks.Tasks, error) {
 		}
 	}
 
-	content, err := ioutil.ReadFile(path)
+	content, err := ioutil.ReadFile(DBFilePath)
 	if err != nil {
 		fmt.Println("Error when opening file: ", err)
-		return emptyTasks, errors.New("error when opening file")
+		return emptyTasks, err
 	}
 
 	if len(strings.Trim(string(content), " ")) == 0 {
@@ -105,25 +115,48 @@ func (db *JsonDBImpl) loadTasksByPath(path string) (tasks.Tasks, error) {
 			fmt.Println("Error initializing empty storage.json", err)
 			return emptyTasks, err
 		}
-		content, err = ioutil.ReadFile(path)
+		content, err = ioutil.ReadFile(DBFilePath)
 		if err != nil {
 			fmt.Println("Error reading initialized storage.json", err)
 			return emptyTasks, err
 		}
 	}
 
-	var payload tasks.Tasks
-	err = json.Unmarshal(content, &payload)
+	var contentTasks tasks.Tasks
+	err = json.Unmarshal(content, &contentTasks)
 	if err != nil {
-		fmt.Println("Error during unmarshal(): ", err)
-		return emptyTasks, errors.New("error during unmarshall")
+		fmt.Println("Error during unmarshal()", err)
+		return emptyTasks, err
 	}
 
-	return payload, nil
+	return contentTasks, err
 }
 
-func (db *JsonDBImpl) saveTasks(tasks tasks.Tasks) error {
-	tasksJson, err := json.Marshal(tasks)
+func initTestDB() (tasks.Tasks, error) {
+	emptyTasks := tasks.Tasks{
+		LastTaskID: tasks.NewTaskID,
+		Epics: map[int]tasks.Epic{},
+		Stories: map[int]tasks.Story{},
+	}
+
+	content, err := ioutil.ReadFile(TestDataFilePath)
+	if err != nil {
+		fmt.Println("Error when opening file: ", err)
+		return emptyTasks, err
+	}
+
+	var contentTasks tasks.Tasks
+	err = json.Unmarshal(content, &contentTasks)
+	if err != nil {
+		fmt.Println("Error during unmarshal()", err)
+		return emptyTasks, err
+	}
+
+	return contentTasks, nil
+}
+
+func (db *JsonDBImpl) saveTasks() error {
+	tasksJson, err := json.Marshal(db.cached)
 	if err != nil {
 		fmt.Println("Error marshalling tasks to be saved", err)
 		return err
@@ -193,20 +226,4 @@ func getValuesSortedByKeys[T any](m map[int]T) []T {
 		sortedValues = append(sortedValues, m[key])
 	}
 	return sortedValues
-}
-
-func (db *JsonDBImpl) invalidateCache() error {
-	err := db.saveTasks(db.cached)
-	if err != nil {
-		fmt.Println("Error saving tasks", err)
-		return err
-	}
-	reloaded, err := db.loadTasks()
-	if err != nil {
-		fmt.Println("Error loading tasks", err)
-		return err
-	}
-
-	db.cached = reloaded
-	return nil
 }

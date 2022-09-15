@@ -3,6 +3,7 @@ package renderer
 import (
 	"errors"
 	"fmt"
+	"gitlab.com/golangdojo/bootcamp/1beginner/4midtermproject1/solution/storage"
 	"gitlab.com/golangdojo/bootcamp/1beginner/4midtermproject1/solution/tasks"
 	"strconv"
 )
@@ -12,13 +13,73 @@ type Navigator interface {
 	navigate() error
 }
 
+var n Navigator
+
+func init() {
+	n = &NavigatorImpl{
+		DB: storage.DB,
+		CurrentPage: newEpicList(storage.DB.SelectEpics()),
+	}
+}
+
 type NavigatorImpl struct {
+	DB storage.JsonDB
 	CurrentPage Page
 }
 
 func (n *NavigatorImpl) show() error {
 	n.CurrentPage.show()
 	return nil
+}
+
+func (n *NavigatorImpl) navigate() error {
+	fmt.Println("Please select an option:")
+	var input string
+	_, err := fmt.Scan(&input)
+	if err != nil {
+		fmt.Println("Error navigating", err)
+		return err
+	}
+	switch n.CurrentPage.(type) {
+	case EpicList:
+		switch input {
+		case "C":
+			return n.createEpic()
+		case "D":
+			return n.viewEpicDetails()
+		default:
+			fmt.Println("Please select from available options.")
+		}
+	case EpicDetails:
+		switch input {
+		case "P":
+			return n.epicDetailsPreviousPage()
+		case "U":
+			return n.updateEpic()
+		case "R":
+			return n.removeEpic()
+		case "C":
+			return n.createEpicStory()
+		case "D":
+			return n.storyDetails()
+		default:
+			fmt.Println("Please select from available options.")
+		}
+	case StoryDetails:
+		switch input {
+		case "P":
+			return n.storyDetailsPreviousPage()
+		case "U":
+			return n.updateEpicStory()
+		case "R":
+			return n.removeEpicStory()
+		default:
+			fmt.Println("Please select from available options.")
+		}
+	}
+	err = errors.New("error asserting CurrentPage")
+	fmt.Println("Error asserting CurrentPage", err)
+	return err
 }
 
 func (n *NavigatorImpl) createEpic() error {
@@ -41,12 +102,12 @@ func (n *NavigatorImpl) createEpic() error {
 		return nil
 	}
 	newEpic.Description = input
-	_, err = R.db.UpsertEpic(newEpic)
+	_, err = n.DB.UpsertEpic(newEpic)
 	if err != nil {
 		fmt.Println("Error upserting initialize Epic")
 		return err
 	}
-	n.CurrentPage = newEpicList()
+	n.CurrentPage = newEpicList(n.DB.SelectEpics())
 	return nil
 }
 
@@ -65,15 +126,20 @@ func (n *NavigatorImpl) viewEpicDetails() error {
 		return nil
 	}
 
-	epic, exists := R.db.SelectEpic(epicId)
+	epic, exists := n.DB.SelectEpic(epicId)
 	if !exists {
 		fmt.Println("No matching Epic ID.")
 		return nil
 	}
 
-	stories := R.db.SelectStories(epicId)
+	stories := n.DB.SelectStories(epicId)
 
 	n.CurrentPage = newEpicDetails(epic, stories)
+	return nil
+}
+
+func (n *NavigatorImpl) epicDetailsPreviousPage() error {
+	n.CurrentPage = newEpicList(n.DB.SelectEpics())
 	return nil
 }
 
@@ -147,7 +213,7 @@ func (n *NavigatorImpl) updateEpic() error {
 			fmt.Println("Please select from available options.")
 		}
 	}
-	_, err = R.db.UpsertEpic(newEpic)
+	_, err = n.DB.UpsertEpic(newEpic)
 	if err != nil {
 		fmt.Println("Error upserting initialize Epic.")
 		return err
@@ -177,18 +243,18 @@ func (n *NavigatorImpl) removeEpic() error {
 	}
 
 	for _, storyId := range epicDetails.E.StoryIDs {
-		err := R.db.DeleteStory(storyId)
+		err := n.DB.DeleteStory(storyId)
 		if err != nil {
 			fmt.Println("Error deleting Story.")
 			return err
 		}
 	}
-	err = R.db.DeleteEpic(epicDetails.E.ID)
+	err = n.DB.DeleteEpic(epicDetails.E.ID)
 	if err != nil {
 		fmt.Println("Error deleting Epic.")
 		return err
 	}
-	n.CurrentPage = newEpicList()
+	n.CurrentPage = newEpicList(n.DB.SelectEpics())
 	return nil
 }
 
@@ -217,7 +283,7 @@ func (n *NavigatorImpl) createEpicStory() error {
 		return nil
 	}
 	newStory.Description = input
-	insertedStory, err := R.db.UpsertStory(newStory)
+	insertedStory, err := n.DB.UpsertStory(newStory)
 	if err != nil {
 		fmt.Println("Error upserting initialize Story")
 		return err
@@ -234,12 +300,12 @@ func (n *NavigatorImpl) createEpicStory() error {
 		Status:      epicDetails.E.Status,
 		StoryIDs:    updatedEpicStoryIDs,
 	}
-	_, err = R.db.UpsertEpic(updatedEpic)
+	_, err = n.DB.UpsertEpic(updatedEpic)
 	if err != nil {
 		fmt.Println("Error upserting initialize Epic")
 		return err
 	}
-	n.CurrentPage = newEpicDetails(updatedEpic, R.db.SelectStories(updatedEpic.ID))
+	n.CurrentPage = newEpicDetails(updatedEpic, n.DB.SelectStories(updatedEpic.ID))
 	return nil
 }
 
@@ -256,12 +322,22 @@ func (n *NavigatorImpl) storyDetails() error {
 		fmt.Println("Invalid Story ID.")
 		return nil
 	}
-	story, exists := R.db.SelectStory(input)
+	story, exists := n.DB.SelectStory(input)
 	if !exists {
 		fmt.Println("No matching Story ID.")
 		return nil
 	}
 	n.CurrentPage = newStoryDetails(epicDetails.E, story)
+	return nil
+}
+
+func (n *NavigatorImpl) storyDetailsPreviousPage() error {
+	storyDetails, ok := n.CurrentPage.(StoryDetails)
+	if !ok {
+		return errors.New("error asserting EpicDetails")
+	}
+
+	n.CurrentPage = newEpicDetails(storyDetails.E, n.DB.SelectStories(storyDetails.E.ID))
 	return nil
 }
 
@@ -334,7 +410,7 @@ func (n *NavigatorImpl) updateEpicStory() error {
 			fmt.Println("Please select from available options.")
 		}
 	}
-	_, err = R.db.UpsertStory(newStory)
+	_, err = n.DB.UpsertStory(newStory)
 	if err != nil {
 		fmt.Println("Error upserting initialize story")
 		return err
@@ -362,7 +438,7 @@ func (n *NavigatorImpl) removeEpicStory() error {
 		return nil
 	}
 
-	err = R.db.DeleteStory(storyDetails.S.ID)
+	err = n.DB.DeleteStory(storyDetails.S.ID)
 	if err != nil {
 		fmt.Println("Error deleting story")
 		return err
@@ -382,64 +458,12 @@ func (n *NavigatorImpl) removeEpicStory() error {
 		StoryIDs:    newEpicStoryIDs,
 	}
 
-	_, err = R.db.UpsertEpic(newEpic)
+	_, err = n.DB.UpsertEpic(newEpic)
 	if err != nil {
 		fmt.Println("Error upserting initialize Epic")
 		return err
 	}
 
-	n.CurrentPage = newEpicDetails(newEpic, R.db.SelectStories(storyDetails.E.ID))
-	return nil
-}
-
-func (n *NavigatorImpl) navigate() error {
-	fmt.Println("Please select an option:")
-	var input string
-	_, err := fmt.Scan(&input)
-	if err != nil {
-		return err
-	}
-	switch n.CurrentPage.(type) {
-	case EpicList:
-		switch input {
-		case "C":
-			return n.createEpic()
-		case "D":
-			return n.viewEpicDetails()
-		default:
-			fmt.Println("Please select from available options.")
-		}
-	case EpicDetails:
-		switch input {
-		case "P":
-			n.CurrentPage = newEpicList()
-		case "U":
-			return n.updateEpic()
-		case "R":
-			return n.removeEpic()
-		case "C":
-			return n.createEpicStory()
-		case "D":
-			return n.storyDetails()
-		default:
-			fmt.Println("Please select from available options.")
-		}
-	case StoryDetails:
-		storyDetails, ok := n.CurrentPage.(StoryDetails)
-		if !ok {
-			return errors.New("error asserting EpicDetails")
-		}
-
-		switch input {
-		case "P":
-			n.CurrentPage = newEpicDetails(storyDetails.E, R.db.SelectStories(storyDetails.E.ID))
-		case "U":
-			return n.updateEpicStory()
-		case "R":
-			return n.removeEpicStory()
-		default:
-			fmt.Println("Please select from available options.")
-		}
-	}
+	n.CurrentPage = newEpicDetails(newEpic, n.DB.SelectStories(storyDetails.E.ID))
 	return nil
 }

@@ -32,17 +32,15 @@ var testEpic = tasks.Epic{
 	StoryIDs:    testEpicStoryIDs,
 }
 
-func TestNewTasksDB(t *testing.T) {
-	mode = Test
-	db, err := NewTasksDB()
-	assert.Nil(t, err)
+func TestInit(t *testing.T) {
+	// Set mode = Test
 	testTasks, err := buildTestTasks(t)
 
 	assert.Nil(t, err)
-	lastTaskID := db.SelectLastTaskID()
+	lastTaskID := DB.SelectLastTaskID()
 	assert.NotEqual(t, lastTaskID, tasks.NewTaskID)
-	epics := db.SelectEpics()
-	epicStories := db.SelectStories(epics[0].ID)
+	epics := DB.SelectEpics()
+	epicStories := DB.SelectStories(epics[0].ID)
 	assert.Equal(t, getValuesSortedByKeys(testTasks.Epics), epics)
 	assert.NotEmpty(t, epics)
 	assert.Equal(t, getValuesSortedByKeys(testTasks.Stories), epicStories)

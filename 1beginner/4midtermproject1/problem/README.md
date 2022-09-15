@@ -224,6 +224,8 @@ The Epic List page consists of 2 primary components:
     Please enter Epic description:
     "New Epic description"
     ```
+    Note - Consider using literal `%q` (`fmt.Scanf("%q", input)`) to scan for inputs with double quotes.   
+
     After a new Epic is created, the Epic List page will be presented again:
     ```text
     Epic List:
