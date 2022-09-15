@@ -184,8 +184,8 @@ func (db *JsonDBImpl) SelectEpic(epicID int) (tasks.Epic, bool) {
 }
 
 func (db *JsonDBImpl) SelectStories(epicID int) []tasks.Story {
-	epicStories := make(map[int]tasks.Story)
 	// Todo
+	epicStories := make(map[int]tasks.Story)
 	return getValuesSortedByKeys(epicStories)
 }
 
@@ -226,4 +226,13 @@ func getValuesSortedByKeys[T any](m map[int]T) []T {
 		sortedValues = append(sortedValues, m[key])
 	}
 	return sortedValues
+}
+
+func example() {
+	m := map[int]string {
+		1: "1",
+		3: "3",
+		2: "2",
+	}
+	fmt.Println(getValuesSortedByKeys(m)) // Should print out: {"1", "2", "3"}, which is in sorted order.
 }
