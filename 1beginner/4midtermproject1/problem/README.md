@@ -10,8 +10,18 @@ ___Re-visit the project description multiple times DURING your design and develo
 We will build a JIRA clone for the terminal.
 
 We will build two primary features in JIRA:
-1. EPIC CRUD 
+1. Epic CRUD 
 2. Story CRUD
+
+## Objective
+In this project, we aim to learn and practice the following:
+* Primitives
+* Composite/custom data types
+* Control flow (switch statements, functions/methods including `init()` and `main()`, etc.)
+* Type declaration and assertion
+* Basic `fmt.Println()`/`fmt.Printf()` `fmt.Scan()`/`fmt.Scanf()` functionalities
+* Translating concepts into code
+* Navigating and contributing to an existing code base
 
 ## FAQs
 Here's a list of Frequently Asked Questions:

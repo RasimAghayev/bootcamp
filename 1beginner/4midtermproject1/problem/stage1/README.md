@@ -4,7 +4,7 @@
 We will build a JIRA clone for the terminal.
 We will build two primary features in JIRA:
 
-1. EPIC CRUD
+1. Epic CRUD
 2. Story CRUD
 
 ## Stage 1
