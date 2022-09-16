@@ -60,7 +60,7 @@ In `/renderer/navigator.go`, there are a few important functions/methods:
 
 * `init()` init() gets kicked off on initialization of the file and creates a package singleton `var n Navigator`. You may want to check the singleton pattern if interested, but for the purpose of this project, it's already implemented and provided for. The gist is -- you can use this package variable to navigate through different `Page`'s, given that you've implemented the necessary methods.
 * `Navigator.show()` (or its implementation of `NavigatorImpl.show()`) shows Epic/Story information, prompts, buttons etc. of the `CurrentPage`.
-* `Navigator.navigate()` (or its implementation of `NavigatorImpl.navigate()`) helps navigate through different `Page`'s, after user reads the prompts by `Navigator.show()` and inputs the desired button option.
+* `Navigator.navigate()` (or its implementation of `NavigatorImpl.navigate()`) helps navigate through different `Page`'s, after user reads the prompts by `Navigator.show()` and inputs what the prompts request.
 
 ### Renderer
 
