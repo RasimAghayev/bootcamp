@@ -122,15 +122,15 @@ In `storage/storage.go`, `JsonDB` is the interface with all the DAO methods, suc
 * `JsonDBImpl.saveTasks()` persists `JsonDBImpl.cached` into `/storage/storage.json`. It's supposed to be called upon creation, update and deletion. Otherwise, user can exist the application and lose all the recent changes. Remember -- you're meant to implement the CRUD operations, so keep this in mind.
 * `getValuesSortedByKeys()` is a generic function. It takes a map as the parameter, sort the values of the map based the keys of the map, return the sorted values as the result. This function ensures our list select methods will return sorted lists. Here's an example:
     ```go
-	mm := map[int]string {
-		1: "1",
-		3: "3",
-		2: "2",
-	}
-	fmt.Println(getValuesSortedByKeys(m)) // Should print out: {"1", "2", "3"}, which is in sorted order.
+    m := map[int]string {
+        1: "1",
+        3: "3",
+        2: "2",
+    }
+    fmt.Println(getValuesSortedByKeys(m)) // Should print out: ["1", "2", "3"], which is in sorted order.
     ```
 
-Note - to use successfully use this template, make sure to update the value of `TestDataFilePath` and `DBFilePath` with the following steps:
+Additionally, to use successfully use this template, make sure to update the value of `TestDataFilePath` and `DBFilePath` with the following steps:
 1. Check the path of your current directory
     ```text
     $ pwd
