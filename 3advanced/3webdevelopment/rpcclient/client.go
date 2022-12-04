@@ -11,7 +11,7 @@ import (
 func main() {
 	// RPC client
 
-	// Connect to an RPC server
+	// Connect to an RPC handlers
 	var client *rpc.Client
 	protocol := model.HTTP // tcp or http
 	switch protocol {
