@@ -30,16 +30,21 @@ func SignUp(user models.User) (models.User, error) {
 	return user, nil
 }
 
-func SignIn(user models.User) (models.User, error) {
+func SignIn(user models.User) (models.User, models.Session, error) {
 	selectedUser, exists := persistence.Users.SelectUserByUsername(user.Username)
 	if !exists {
-		return models.User{}, errors.New("unable to select user")
+		return models.User{}, models.Session{}, errors.New("unable to select user")
 	}
 	err := bcrypt.CompareHashAndPassword([]byte(selectedUser.Password), []byte(user.Password))
 	if err != nil {
-		return models.User{}, err
+		return models.User{}, models.Session{}, err
 	}
-	return selectedUser, nil
+
+	selectedSession, err := persistence.Sessions.UpsertSession(selectedUser.UserUuid)
+	if err != nil {
+		return models.User{}, models.Session{}, errors.New("unable to upsert session")
+	}
+	return selectedUser, selectedSession, nil
 }
 
 func SignOut(user models.User) error {

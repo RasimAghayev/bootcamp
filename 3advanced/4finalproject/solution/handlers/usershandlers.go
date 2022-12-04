@@ -8,6 +8,17 @@ import (
 	"golangdojo.com/golangdojo/bootcamp/3advanced/4finalproject/solution/models"
 	"log"
 	"net/http"
+	"strings"
+)
+
+const (
+	signInResponse = `
+{
+	"user_uuid":"{user_uuid}",
+	"session_token":"{session_token}"
+}
+`
+
 )
 
 func handleSignUp(w http.ResponseWriter, r *http.Request) {
@@ -45,13 +56,18 @@ func handleSignIn(w http.ResponseWriter, r *http.Request) {
 		writeBadRequest(w)
 		return
 	}
-	user, err = managers.SignIn(user)
+	user, session, err := managers.SignIn(user)
 	if err != nil {
 		log.Println("Unable to sign in user", err)
 		writeFailedRequest(w)
 		return
 	}
-	writeSuccessfulRequest(w)
+
+	w.Header().Add("Content-Type", "application/json")
+	responseBody := signInResponse
+	responseBody = strings.ReplaceAll(responseBody, "{user_uuid}", user.UserUuid.String())
+	responseBody = strings.ReplaceAll(responseBody, "{session_token}", session.Token.String())
+	fmt.Fprint(w, responseBody)
 }
 
 func handleSignOut(w http.ResponseWriter, r *http.Request) {
@@ -80,9 +96,6 @@ func validateSignUpRequest(r *http.Request) error {
 	if r.Method != "POST" {
 		return errors.New("sign up request method isn't GET")
 	}
-	if r.Header.Get("Accept") != "application/json" {
-		return errors.New("sign up request Accept header isn't application/json")
-	}
 	return nil
 }
 
@@ -90,18 +103,12 @@ func validateSignInRequest(r *http.Request) error {
 	if r.Method != "POST" {
 		return errors.New("sign in request method isn't POST")
 	}
-	if r.Header.Get("Accept") != "application/json" {
-		return errors.New("sign in request Accept header isn't application/json")
-	}
 	return nil
 }
 
 func validateSignOutRequest(r *http.Request) error {
 	if r.Method != "POST" {
 		return errors.New("sign out request method isn't POST")
-	}
-	if r.Header.Get("Accept") != "application/json" {
-		return errors.New("sign out request Accept header isn't application/json")
 	}
 	return nil
 }
