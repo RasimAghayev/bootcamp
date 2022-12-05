@@ -3,93 +3,79 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"golangdojo.com/golangdojo/bootcamp/3advanced/4finalproject/solution/managers"
 	"golangdojo.com/golangdojo/bootcamp/3advanced/4finalproject/solution/models"
 	"io"
 	"log"
 	"net/http"
-	"strings"
-)
-
-const (
-	signInResponse = `
-{
-	"user_uuid":"{user_uuid}",
-	"session_token":"{session_token}"
-}
-`
 )
 
 func handleSignUp(w http.ResponseWriter, r *http.Request) {
 	err := validateSignUpRequest(r)
 	if err != nil {
 		log.Println("Unable to validate request", err)
-		writeBadRequest(w)
+		writeResponse(w, http.StatusBadRequest, nil)
 		return
 	}
-	user, err := getUser(r)
+	request, err := getSignUpRequest(r)
 	if err != nil {
-		log.Println("Unable to get user", err)
-		writeBadRequest(w)
+		log.Println("Unable to get request", err)
+		writeResponse(w, http.StatusBadRequest, nil)
 		return
 	}
-	user, err = managers.SignUp(user)
+	response, err := managers.SignUp(request)
 	if err != nil {
 		log.Println("Unable to sign up user", err)
-		writeFailedRequest(w)
+		writeResponse(w, http.StatusServiceUnavailable, nil)
 		return
 	}
-	writeCreatedRequest(w)
+
+	writeResponse(w, http.StatusCreated, response)
 }
 
 func handleSignIn(w http.ResponseWriter, r *http.Request) {
 	err := validateSignInRequest(r)
 	if err != nil {
 		log.Println("Unable to validate request", err)
-		writeBadRequest(w)
+		writeResponse(w, http.StatusBadRequest, nil)
 		return
 	}
-	user, err := getUser(r)
+	signInRequest, err := getSignInRequest(r)
 	if err != nil {
-		log.Println("Unable to get user", err)
-		writeBadRequest(w)
+		log.Println("Unable to get request", err)
+		writeResponse(w, http.StatusBadRequest, nil)
 		return
 	}
-	user, session, err := managers.SignIn(user)
+	response, err := managers.SignIn(signInRequest)
 	if err != nil {
 		log.Println("Unable to sign in user", err)
-		writeFailedRequest(w)
+		writeResponse(w, http.StatusServiceUnavailable, response)
 		return
 	}
 
-	w.Header().Add("Content-Type", "application/json")
-	responseBody := signInResponse
-	responseBody = strings.ReplaceAll(responseBody, "{user_uuid}", user.UserUuid.String())
-	responseBody = strings.ReplaceAll(responseBody, "{session_token}", session.Token.String())
-	fmt.Fprint(w, responseBody)
+	writeResponse(w, http.StatusOK, response)
 }
 
 func handleSignOut(w http.ResponseWriter, r *http.Request) {
 	err := validateSignOutRequest(r)
 	if err != nil {
 		log.Println("Unable to validate request", err)
-		writeBadRequest(w)
+		writeResponse(w, http.StatusBadRequest, nil)
 		return
 	}
-	user, err := getUser(r)
+	request, err := getSignOutRequest(r)
 	if err != nil {
-		log.Println("Unable to get user", err)
-		writeBadRequest(w)
-		return
+		log.Println("Unable to get request", err)
+		writeResponse(w, http.StatusBadRequest, nil)
 	}
-	err = managers.SignOut(user)
+	err = managers.SignOut(request)
 	if err != nil {
 		log.Println("Unable to sign out user", err)
-		writeFailedRequest(w)
+		writeResponse(w, http.StatusServiceUnavailable, nil)
 		return
 	}
-	writeSuccessfulRequest(w)
+
+	writeResponse(w, http.StatusOK, nil)
 }
 
 func validateSignUpRequest(r *http.Request) error {
@@ -113,17 +99,47 @@ func validateSignOutRequest(r *http.Request) error {
 	return nil
 }
 
-func getUser(r *http.Request) (models.User, error) {
-	var user models.User
+func getSignUpRequest(r *http.Request) (models.SignUpRequest, error) {
+	var signUpRequest models.SignUpRequest
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		log.Println("Unable to read body")
-		return models.User{}, err
+		return models.SignUpRequest{}, err
 	}
-	err = json.Unmarshal(body, &user)
+	err = json.Unmarshal(body, &signUpRequest)
 	if err != nil {
 		log.Println("Unable to unmarshal user")
-		return models.User{}, err
+		return models.SignUpRequest{}, err
 	}
-	return user, nil
+	return signUpRequest, nil
+}
+
+func getSignInRequest(r *http.Request) (models.SignInRequest, error) {
+	var signInRequest models.SignInRequest
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		log.Println("Unable to read body")
+		return models.SignInRequest{}, err
+	}
+	err = json.Unmarshal(body, &signInRequest)
+	if err != nil {
+		log.Println("Unable to unmarshal user")
+		return models.SignInRequest{}, err
+	}
+	return signInRequest, nil
+}
+
+func getSignOutRequest(r *http.Request) (models.SignOutRequest, error) {
+	var signOutRequest models.SignOutRequest
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		log.Println("Unable to read body")
+		return models.SignOutRequest{}, err
+	}
+	err = json.Unmarshal(body, &signOutRequest)
+	if err != nil {
+		log.Println("Unable to unmarshal user")
+		return models.SignOutRequest{}, err
+	}
+	return signOutRequest, nil
 }

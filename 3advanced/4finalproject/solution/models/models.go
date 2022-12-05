@@ -2,7 +2,6 @@ package models
 
 import (
 	"github.com/google/uuid"
-	"time"
 )
 
 type User struct {
@@ -20,10 +19,10 @@ type Question struct {
 }
 
 type Answer struct {
-	AnswerUuid uuid.UUID
-	UserUuid uuid.UUID
-	Content string
-	CreatedAt time.Time
+	AnswerUuid uuid.UUID `json:"answer_uuid"`
+	UserUuid uuid.UUID `json:"user_uuid"`
+	Content string `json:"content"`
+	CreatedAt int64 `json:"created_at"`
 }
 
 type QuestionAnswers struct {
@@ -38,6 +37,6 @@ type Upvote struct {
 }
 
 type Session struct {
-	UserUuid uuid.UUID
 	Token uuid.UUID
+	UserUuid uuid.UUID
 }

@@ -8,24 +8,34 @@ import (
 	"time"
 )
 
-func CreateQuestion(question models.Question) error {
-	_, exists := persistence.Sessions.SelectSession(question.UserUuid)
-	if !exists {
-		return errors.New("unable to select session")
+func CreateQuestion(userUuid uuid.UUID, request models.CreateQuestionRequest) (models.CreateQuestionResponse, error) {
+	question := models.Question{
+		QuestionUuid: uuid.New(),
+		UserUuid: userUuid,
+		Title: request.Title,
+		Description: request.Description,
+		CreatedAt: time.Now().UnixMilli(),
 	}
-	question.QuestionUuid = uuid.New()
-	question.CreatedAt = time.Now().UnixMilli()
-	return persistence.Questions.UpsertQuestion(question)
+	return models.CreateQuestionResponse{}, persistence.Questions.UpsertQuestion(question)
 }
 
-func DeleteQuestion(question models.Question) error {
-	_, exists := persistence.Sessions.SelectSession(question.UserUuid)
+func DeleteQuestion(userUuid uuid.UUID, request models.DeleteQuestionRequest) (models.CreateQuestionResponse, error)  {
+	question, exists := persistence.Questions.SelectQuestion(request.QuestionUuid)
 	if !exists {
-		return errors.New("unable to select session")
+		return models.CreateQuestionResponse{}, errors.New("unable to select question")
 	}
-	return persistence.Questions.DeleteQuestion(question.QuestionUuid)
+
+	if question.UserUuid != userUuid {
+		return models.CreateQuestionResponse{}, errors.New("unable to delete question by unauthorized user")
+	}
+
+	return models.CreateQuestionResponse{}, persistence.Questions.DeleteQuestion(request.QuestionUuid)
 }
 
-func GetQuestions() []models.Question {
-	return persistence.Questions.SelectQuestions()
+func GetQuestions() (models.GetQuestionsResponse, error) {
+	questions := persistence.Questions.SelectQuestions()
+	response := models.GetQuestionsResponse{
+		Questions: questions,
+	}
+	return response, nil
 }

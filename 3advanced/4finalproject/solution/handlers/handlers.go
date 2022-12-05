@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"fmt"
+	"github.com/google/uuid"
 	"log"
 	"net/http"
 )
@@ -34,23 +35,12 @@ func handleUsers(handler *http.ServeMux) {
 	handler.HandleFunc("/question", handleQuestion)
 }
 
-
-func writeBadRequest(w http.ResponseWriter) {
-	w.WriteHeader(http.StatusBadRequest)
-	fmt.Fprint(w, "Bad request")
+func writeResponse(w http.ResponseWriter, status int, response interface{}) {
+	w.WriteHeader(status)
+	w.Header().Add("Content", "application/json")
+	fmt.Fprint(w, response)
 }
 
-func writeFailedRequest(w http.ResponseWriter) {
-	w.WriteHeader(http.StatusServiceUnavailable)
-	fmt.Fprint(w, "Failed request")
-}
-
-func writeCreatedRequest(w http.ResponseWriter) {
-	w.WriteHeader(http.StatusCreated)
-	fmt.Fprint(w, "Created request")
-}
-
-func writeSuccessfulRequest(w http.ResponseWriter) {
-	w.WriteHeader(http.StatusOK)
-	fmt.Fprint(w, "Successful request")
+func getSessionToken(r *http.Request) (uuid.UUID, bool) {
+	return uuid.New(), true
 }

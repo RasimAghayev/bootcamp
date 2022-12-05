@@ -11,33 +11,30 @@ import (
 const (
 	createSessionsTable         = `
 CREATE TABLE IF NOT EXISTS sessions(
-    user_uuid VARCHAR(36) NOT NULL PRIMARY KEY, 
-    token VARCHAR(36) NOT NULL);`
-	selectSessionsTable        = `SELECT user_uuid, token from sessions`
+    token VARCHAR(36) NOT NULL PRIMARY KEY,
+    user_uuid VARCHAR(36) NOT NULL);`
+	selectSessionsTable        = `SELECT token, user_uuid from sessions`
 	upsertSessionsTable = `
-INSERT INTO sessions(user_uuid, token) 
-VALUES('{user_uuid}', '{token}') 
-ON CONFLICT(user_uuid)
-DO
-UPDATE SET token='{token}';`
+INSERT INTO sessions(token, user_uuid)
+VALUES('{token}', '{user_uuid}');`
 
-	deleteSessionsTable = `DELETE FROM sessions WHERE user_uuid='{user_uuid}';`
+	deleteSessionsTable = `DELETE FROM sessions WHERE token='{token}';`
 )
 
 var Sessions SessionDao
 
 type SessionDao interface {
-	SelectSession(userUuid uuid.UUID) (models.Session, bool)
+	SelectSession(token uuid.UUID) (models.Session, bool)
 	UpsertSession(userUuid uuid.UUID) (models.Session, error)
-	DeleteSession(userUuid uuid.UUID) error
+	DeleteSession(token uuid.UUID) error
 }
 
 type SessionDaoImpl struct {
 
 }
 
-func (s SessionDaoImpl)SelectSession(userUuid uuid.UUID) (models.Session, bool) {
-	selectQuery := fmt.Sprintf("%s WHERE user_uuid='%s';", selectSessionsTable, userUuid)
+func (s SessionDaoImpl)SelectSession(token uuid.UUID) (models.Session, bool) {
+	selectQuery := fmt.Sprintf("%s WHERE token='%s';", selectSessionsTable, token)
 	rows, err := DB.Query(selectQuery)
 	if err != nil {
 		log.Println("Unable to select row", err)
@@ -46,7 +43,7 @@ func (s SessionDaoImpl)SelectSession(userUuid uuid.UUID) (models.Session, bool) 
 
 	for rows.Next() {
 		session := models.Session{}
-		err := rows.Scan(&session.UserUuid, &session.Token)
+		err := rows.Scan(&session.Token, &session.UserUuid)
 		if err != nil {
 			log.Println("Unable to scan row", err)
 			return models.Session{}, false
@@ -62,8 +59,8 @@ func (s SessionDaoImpl)UpsertSession(userUuid uuid.UUID) (models.Session, error)
 		Token: uuid.New(),
 	}
 	upsertQuery := upsertSessionsTable
-	upsertQuery = strings.ReplaceAll(upsertQuery, "{user_uuid}", session.UserUuid.String())
 	upsertQuery = strings.ReplaceAll(upsertQuery, "{token}", session.Token.String())
+	upsertQuery = strings.ReplaceAll(upsertQuery, "{user_uuid}", session.UserUuid.String())
 	_, err := DB.Exec(upsertQuery)
 	if err != nil {
 		log.Println("Unable to upsert row", err)
@@ -72,9 +69,9 @@ func (s SessionDaoImpl)UpsertSession(userUuid uuid.UUID) (models.Session, error)
 	return session, nil
 }
 
-func (s SessionDaoImpl)DeleteSession(userUuid uuid.UUID) error {
+func (s SessionDaoImpl)DeleteSession(token uuid.UUID) error {
 	deleteQuery := deleteSessionsTable
-	deleteQuery = strings.ReplaceAll(deleteQuery, "{user_uuid}", userUuid.String())
+	deleteQuery = strings.ReplaceAll(deleteQuery, "{token}", token.String())
 	_, err := DB.Exec(deleteQuery)
 	if err != nil {
 		log.Println("Unable to delete row", err)
