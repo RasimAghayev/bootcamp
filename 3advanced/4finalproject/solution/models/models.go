@@ -6,17 +6,17 @@ import (
 )
 
 type User struct {
-	UserUuid uuid.UUID
-	Username string
-	Password string
+	UserUuid uuid.UUID `json:"user_uuid"`
+	Username string `json:"username"`
+	Password string `json:"password"`
 }
 
 type Question struct {
-	QuestionUuid uuid.UUID
-	UserUuid uuid.UUID
-	Title string
-	Description string
-	CreatedAt time.Time
+	QuestionUuid uuid.UUID `json:"question_uuid"`
+	UserUuid uuid.UUID `json:"user_uuid"`
+	Title string `json:"title"`
+	Description string `json:"description"`
+	CreatedAt int64 `json:"created_at"`
 }
 
 type Answer struct {

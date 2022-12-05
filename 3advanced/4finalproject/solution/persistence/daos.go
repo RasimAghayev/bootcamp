@@ -47,10 +47,9 @@ type UpvoteDao interface {
 	SelectUpvote(questionUuid uuid.UUID) []models.Upvote
 }
 
-
-
 func init() {
 	Users = UserDaoImpl{}
+	Questions = QuestionDaoImpl{}
 	Sessions = SessionDaoImpl{}
 	err := connectDatabase()
 	if err != nil {

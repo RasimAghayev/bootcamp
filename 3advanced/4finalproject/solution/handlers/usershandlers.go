@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"golangdojo.com/golangdojo/bootcamp/3advanced/4finalproject/solution/managers"
 	"golangdojo.com/golangdojo/bootcamp/3advanced/4finalproject/solution/models"
+	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -18,7 +19,6 @@ const (
 	"session_token":"{session_token}"
 }
 `
-
 )
 
 func handleSignUp(w http.ResponseWriter, r *http.Request) {
@@ -113,33 +113,16 @@ func validateSignOutRequest(r *http.Request) error {
 	return nil
 }
 
-func writeBadRequest(w http.ResponseWriter) {
-	w.WriteHeader(http.StatusBadRequest)
-	fmt.Fprint(w, "Bad request")
-}
-
-func writeFailedRequest(w http.ResponseWriter) {
-	w.WriteHeader(http.StatusServiceUnavailable)
-	fmt.Fprint(w, "Failed request")
-}
-
-func writeCreatedRequest(w http.ResponseWriter) {
-	w.WriteHeader(http.StatusCreated)
-	fmt.Fprint(w, "Created request")
-}
-
-func writeSuccessfulRequest(w http.ResponseWriter) {
-	w.WriteHeader(http.StatusOK)
-	fmt.Fprint(w, "Successful request")
-}
-
 func getUser(r *http.Request) (models.User, error) {
 	var user models.User
-	var decoder = json.NewDecoder(r.Body)
-	decoder.DisallowUnknownFields()
-	err := decoder.Decode(&user)
+	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		log.Println("Unable to decode user")
+		log.Println("Unable to read body")
+		return models.User{}, err
+	}
+	err = json.Unmarshal(body, &user)
+	if err != nil {
+		log.Println("Unable to unmarshal user")
 		return models.User{}, err
 	}
 	return user, nil

@@ -19,9 +19,9 @@ INSERT INTO sessions(user_uuid, token)
 VALUES('{user_uuid}', '{token}') 
 ON CONFLICT(user_uuid)
 DO
-UPDATE SET token='{token}'`
+UPDATE SET token='{token}';`
 
-	deleteSessionsTable = `DELETE FROM sessions WHERE user_uuid='{user_uuid}'`
+	deleteSessionsTable = `DELETE FROM sessions WHERE user_uuid='{user_uuid}';`
 )
 
 var Sessions SessionDao

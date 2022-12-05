@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 )
@@ -28,4 +29,28 @@ func handleUsers(handler *http.ServeMux) {
 	handler.HandleFunc("/signup", handleSignUp)
 	handler.HandleFunc("/signin", handleSignIn)
 	handler.HandleFunc("/signout", handleSignOut)
+
+	handler.HandleFunc("/questions", handleQuestions)
+	handler.HandleFunc("/question", handleQuestion)
+}
+
+
+func writeBadRequest(w http.ResponseWriter) {
+	w.WriteHeader(http.StatusBadRequest)
+	fmt.Fprint(w, "Bad request")
+}
+
+func writeFailedRequest(w http.ResponseWriter) {
+	w.WriteHeader(http.StatusServiceUnavailable)
+	fmt.Fprint(w, "Failed request")
+}
+
+func writeCreatedRequest(w http.ResponseWriter) {
+	w.WriteHeader(http.StatusCreated)
+	fmt.Fprint(w, "Created request")
+}
+
+func writeSuccessfulRequest(w http.ResponseWriter) {
+	w.WriteHeader(http.StatusOK)
+	fmt.Fprint(w, "Successful request")
 }

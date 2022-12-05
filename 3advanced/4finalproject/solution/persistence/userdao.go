@@ -21,8 +21,8 @@ INSERT INTO users(user_uuid, username, password_hash)
 VALUES('{user_uuid}', '{username}', '{password_hash}') 
 ON CONFLICT(user_uuid)
 DO
-UPDATE SET username='{username}', password_hash='{password_hash}'`
-	deleteUsersTable = `DELETE FROM users WHERE user_uuid='{user_uuid}'`
+UPDATE SET username='{username}', password_hash='{password_hash}';`
+	deleteUsersTable = `DELETE FROM users WHERE user_uuid='{user_uuid}';`
 )
 
 var Users UserDao
