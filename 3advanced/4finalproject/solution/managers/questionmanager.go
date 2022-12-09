@@ -8,28 +8,36 @@ import (
 	"time"
 )
 
-func CreateQuestion(userUuid uuid.UUID, request models.CreateQuestionRequest) (models.CreateQuestionResponse, error) {
+func CreateQuestion(request models.CreateQuestionRequest) (models.CreateQuestionResponse, error) {
 	question := models.Question{
 		QuestionUuid: uuid.New(),
-		UserUuid: userUuid,
 		Title: request.Title,
 		Description: request.Description,
 		CreatedAt: time.Now().UnixMilli(),
 	}
-	return models.CreateQuestionResponse{}, persistence.Questions.UpsertQuestion(question)
+	return models.CreateQuestionResponse{Question: question}, persistence.Questions.UpsertQuestion(question)
 }
 
-func DeleteQuestion(userUuid uuid.UUID, request models.DeleteQuestionRequest) (models.CreateQuestionResponse, error)  {
-	question, exists := persistence.Questions.SelectQuestion(request.QuestionUuid)
-	if !exists {
-		return models.CreateQuestionResponse{}, errors.New("unable to select question")
+func DeleteQuestion(request models.DeleteQuestionRequest) (models.DeleteQuestionResponse, error)  {
+	questionAnswersS := persistence.QuestionAnswers.SelectQuestionAnswersByQuestionUuid(request.QuestionUuid)
+
+	var answerUuids []uuid.UUID
+	for _, questionAnswers := range questionAnswersS {
+		answerUuids = append(answerUuids, questionAnswers.AnswerUuid)
+	}
+	if err := persistence.Answers.DeleteAnswers(answerUuids); err != nil {
+		return models.DeleteQuestionResponse{}, errors.New("unable to delete answers")
 	}
 
-	if question.UserUuid != userUuid {
-		return models.CreateQuestionResponse{}, errors.New("unable to delete question by unauthorized user")
+	if err := persistence.Questions.DeleteQuestion(request.QuestionUuid); err != nil {
+		return models.DeleteQuestionResponse{}, errors.New("unable to delete question")
 	}
 
-	return models.CreateQuestionResponse{}, persistence.Questions.DeleteQuestion(request.QuestionUuid)
+	if err := persistence.QuestionAnswers.DeleteQuestionAnswersByQuestionUuid(request.QuestionUuid); err != nil {
+		return models.DeleteQuestionResponse{}, errors.New("unable to delete questionAnswers")
+	}
+
+	return models.DeleteQuestionResponse{}, nil
 }
 
 func GetQuestions() (models.GetQuestionsResponse, error) {

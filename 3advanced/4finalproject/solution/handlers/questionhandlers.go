@@ -10,14 +10,6 @@ import (
 	"net/http"
 )
 
-const (
-	getQuestionsResponse = `
-{
-	"questions":{questions}
-}
-`
-)
-
 func handleQuestions(w http.ResponseWriter, r *http.Request) {
 	err := validateGetQuestionsRequest(r)
 	if err != nil {
@@ -29,6 +21,7 @@ func handleQuestions(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Println("Unable to get questions", err)
 		writeResponse(w, http.StatusServiceUnavailable, nil)
+		return
 	}
 	writeResponse(w, http.StatusOK, response)
 }
@@ -53,12 +46,6 @@ func handleQuestion(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleCreateQuestion(w http.ResponseWriter, r *http.Request) {
-	sessionToken, exists := getSessionToken(r)
-	if !exists {
-		log.Println("Unable to get session token")
-		writeResponse(w, http.StatusBadRequest, nil)
-	}
-
 	request, err := getCreateQuestionRequest(r)
 	if err != nil {
 		log.Println("Unable to get request", err)
@@ -66,13 +53,7 @@ func handleCreateQuestion(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, isAuthenticated := managers.IsAuthenticated(sessionToken)
-	if !isAuthenticated {
-		log.Println("Unable to authenticate user")
-		writeResponse(w, http.StatusUnauthorized, nil)
-	}
-
-	response, err := managers.CreateQuestion(user.UserUuid, request)
+	response, err := managers.CreateQuestion(request)
 	if err != nil {
 		log.Println("Unable to create question", err)
 		writeResponse(w, http.StatusServiceUnavailable, nil)
@@ -82,12 +63,6 @@ func handleCreateQuestion(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleDeleteQuestion(w http.ResponseWriter, r *http.Request) {
-	sessionToken, exists := getSessionToken(r)
-	if !exists {
-		log.Println("Unable to get session token")
-		writeResponse(w, http.StatusBadRequest, nil)
-	}
-
 	request, err := getDeleteQuestionRequest(r)
 	if err != nil {
 		log.Println("Unable to get question", err)
@@ -95,13 +70,7 @@ func handleDeleteQuestion(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, isAuthenticated := managers.IsAuthenticated(sessionToken)
-	if !isAuthenticated {
-		log.Println("Unable to authenticate user")
-		writeResponse(w, http.StatusUnauthorized, nil)
-	}
-
-	response, err := managers.DeleteQuestion(user.UserUuid, request)
+	response, err := managers.DeleteQuestion(request)
 	if err != nil {
 		log.Println("Unable to delete question", err)
 		writeResponse(w, http.StatusServiceUnavailable, nil)
@@ -120,7 +89,7 @@ func getCreateQuestionRequest(r *http.Request) (models.CreateQuestionRequest, er
 	}
 	err = json.Unmarshal(body, &request)
 	if err != nil {
-		log.Println("Unable to unmarshal user")
+		log.Println("Unable to unmarshal quest")
 		return models.CreateQuestionRequest{}, err
 	}
 	return request, nil
@@ -135,7 +104,7 @@ func getDeleteQuestionRequest(r *http.Request) (models.DeleteQuestionRequest, er
 	}
 	err = json.Unmarshal(body, &request)
 	if err != nil {
-		log.Println("Unable to unmarshal user")
+		log.Println("Unable to unmarshal request")
 		return models.DeleteQuestionRequest{}, err
 	}
 	return request, nil

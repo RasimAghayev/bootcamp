@@ -2,51 +2,49 @@ package models
 
 import "github.com/google/uuid"
 
-type SignUpRequest struct {
-	Username string
-	Password string
-}
-
-type SignUpResponse struct {
-	UserUuid uuid.UUID
-	SessionToken uuid.UUID
-}
-
-type SignInRequest struct {
-	Username string
-	Password string
-}
-
-type SignInResponse struct {
-	UserUuid uuid.UUID
-	SessionToken uuid.UUID
-}
-
-type SignOutRequest struct {
-	SessionToken uuid.UUID
-}
-
-type SignOutResponse struct {
-}
-
 type CreateQuestionRequest struct {
-	Title string
-	Description string
+	Title string `json:"title"`
+	Description string `json:"description"`
 }
 
 type CreateQuestionResponse struct {
+	Question Question `json:"question"`
 }
 
 type GetQuestionsRequest struct {
 }
 
 type GetQuestionsResponse struct {
-	Questions []Question
+	Questions []Question `json:"questions"`
 }
 
 type DeleteQuestionRequest struct {
-	QuestionUuid uuid.UUID
+	QuestionUuid uuid.UUID `json:"question_uuid"`
 }
 
 type DeleteQuestionResponse struct {
+}
+
+type CreateAnswerRequest struct {
+	QuestionUuid uuid.UUID `json:"question_uuid"`
+	Content string `json:"content"`
+}
+
+type CreateAnswerResponse struct {
+	Answer Answer `json:"answer"`
+}
+
+type GetAnswersRequest struct {
+	QuestionUuid uuid.UUID `json:"question_uuid"`
+}
+
+type GetAnswersResponse struct {
+	Answers []Answer `json:"answers"`
+}
+
+type DeleteAnswerRequest struct {
+	AnswerUuid uuid.UUID `json:"answer_uuid"`
+}
+
+type DeleteAnswerResponse struct {
 }

@@ -14,16 +14,17 @@ const (
 	createQuestionsTable       = `
 CREATE TABLE IF NOT EXISTS questions(
     question_uuid VARCHAR(36) NOT NULL PRIMARY KEY, 
-    user_uuid VARCHAR(36) NOT NULL, title VARCHAR(255) NOT NULL, 
-    description VARCHAR(255) NOT NULL, created_at BIGINT NOT NULL);`
-	selectQuestionsTable       = `SELECT question_uuid, user_uuid, title, description, created_at from questions`
+    title VARCHAR(255) NOT NULL, 
+    description VARCHAR(255) NOT NULL,
+    created_at BIGINT NOT NULL);`
+	selectQuestionsTable       = `SELECT question_uuid, title, description, created_at from questions`
 	upsertQuestionsTable = `
-INSERT INTO questions(question_uuid, user_uuid, title, description, created_at) 
-VALUES('{question_uuid}', '{user_uuid}', '{title}', '{description}', '{created_at}') 
+INSERT INTO questions(question_uuid, title, description, created_at) 
+VALUES('{question_uuid}', '{title}', '{description}', '{created_at}') 
 ON CONFLICT(question_uuid)
 DO
-UPDATE SET user_uuid='{user_uuid}', title='{title}', description='{description}', created_at='{created_at}';`
-	deleteQuestionsTable = `DELETE FROM questions WHERE question_uuid='{question_uuid}';`
+UPDATE SET title='{title}', description='{description}', created_at='{created_at}';`
+	deleteQuestionsTable = `DELETE FROM questions`
 )
 
 var Questions QuestionDao
@@ -49,7 +50,7 @@ func (q QuestionDaoImpl) SelectQuestion(questionUuid uuid.UUID) (models.Question
 
 	for rows.Next() {
 		question := models.Question{}
-		err := rows.Scan(&question.QuestionUuid, &question.UserUuid, &question.Title, &question.Description, &question.CreatedAt)
+		err := rows.Scan(&question.QuestionUuid, &question.Title, &question.Description, &question.CreatedAt)
 		if err != nil {
 			log.Println("Unable to scan row", err)
 			return models.Question{}, false
@@ -71,7 +72,6 @@ func (q QuestionDaoImpl) SelectQuestions() []models.Question {
 		question := models.Question{}
 		err := rows.Scan(
 			&question.QuestionUuid,
-			&question.UserUuid,
 			&question.Title,
 			&question.Description,
 			&question.CreatedAt,
@@ -87,7 +87,6 @@ func (q QuestionDaoImpl) SelectQuestions() []models.Question {
 func (q QuestionDaoImpl) UpsertQuestion(question models.Question) error {
 	upsertQuery := upsertQuestionsTable
 	upsertQuery = strings.ReplaceAll(upsertQuery, "{question_uuid}", question.QuestionUuid.String())
-	upsertQuery = strings.ReplaceAll(upsertQuery, "{user_uuid}", question.UserUuid.String())
 	upsertQuery = strings.ReplaceAll(upsertQuery, "{title}", question.Title)
 	upsertQuery = strings.ReplaceAll(upsertQuery, "{description}", question.Description)
 	upsertQuery = strings.ReplaceAll(upsertQuery, "{created_at}", strconv.FormatInt(question.CreatedAt, 10))
@@ -100,8 +99,14 @@ func (q QuestionDaoImpl) UpsertQuestion(question models.Question) error {
 }
 
 func (q QuestionDaoImpl) DeleteQuestion(questionUuid uuid.UUID) error {
-	//TODO implement me
-	panic("implement me")
+	_, err := DB.Exec(fmt.Sprintf("%s WHERE question_uuid='%s';", deleteQuestionsTable, questionUuid))
+	if err != nil {
+		log.Println("Unable to delete row", err)
+		return err
+	}
+	return nil
 }
 
-
+func init() {
+	Questions = QuestionDaoImpl{}
+}

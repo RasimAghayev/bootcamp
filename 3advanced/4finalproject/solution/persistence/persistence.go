@@ -21,6 +21,22 @@ host, port, user, password, dbname)
 
 var DB *sql.DB
 
+func init() {
+	err := connectDatabase()
+	if err != nil {
+		log.Println("Unable to connect database", err)
+		return
+	}
+
+	dropTable(questionsTable)
+	dropTable(answersTable)
+	dropTable(questionAnswersTable)
+
+	creatTable(questionsTable, createQuestionsTable)
+	creatTable(answersTable, createAnswersTable)
+	creatTable(questionAnswersTable, createQuestionAnswersTable)
+}
+
 func connectDatabase() error {
 	connectionInfo := fmt.Sprintf(
 		"host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
