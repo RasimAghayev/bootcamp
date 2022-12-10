@@ -19,7 +19,7 @@ func CreateQuestion(request models.CreateQuestionRequest) (models.CreateQuestion
 }
 
 func DeleteQuestion(request models.DeleteQuestionRequest) (models.DeleteQuestionResponse, error)  {
-	questionAnswersS := persistence.QuestionAnswers.SelectQuestionAnswersByQuestionUuid(request.QuestionUuid)
+	questionAnswersS := persistence.QuestionAnswersS.SelectQuestionAnswersByQuestionUuid(request.QuestionUuid)
 
 	var answerUuids []uuid.UUID
 	for _, questionAnswers := range questionAnswersS {
@@ -33,7 +33,7 @@ func DeleteQuestion(request models.DeleteQuestionRequest) (models.DeleteQuestion
 		return models.DeleteQuestionResponse{}, errors.New("unable to delete question")
 	}
 
-	if err := persistence.QuestionAnswers.DeleteQuestionAnswersByQuestionUuid(request.QuestionUuid); err != nil {
+	if err := persistence.QuestionAnswersS.DeleteQuestionAnswersByQuestionUuid(request.QuestionUuid); err != nil {
 		return models.DeleteQuestionResponse{}, errors.New("unable to delete questionAnswers")
 	}
 

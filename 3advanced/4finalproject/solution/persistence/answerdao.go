@@ -26,7 +26,7 @@ UPDATE SET content='{content}', created_at='{created_at}';`
 	deleteAnswersTable = `DELETE FROM answers`
 )
 
-var Answers AnswerDao
+var Answers AnswerDao = AnswerDaoImpl{}
 
 type AnswerDaoImpl struct {
 
@@ -129,8 +129,4 @@ func (a AnswerDaoImpl) DeleteAnswers(answerUuids []uuid.UUID) error {
 		return err
 	}
 	return nil
-}
-
-func init() {
-	Answers = AnswerDaoImpl{}
 }

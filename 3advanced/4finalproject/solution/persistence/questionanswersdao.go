@@ -1,6 +1,7 @@
 package persistence
 
 import (
+	"database/sql"
 	"fmt"
 	"github.com/google/uuid"
 	"golangdojo.com/golangdojo/bootcamp/3advanced/4finalproject/solution/models"
@@ -15,22 +16,24 @@ CREATE TABLE IF NOT EXISTS question_answers(
     question_uuid VARCHAR(36) NOT NULL, 
     answer_uuid VARCHAR(36) NOT NULL UNIQUE);`
 	selectQuestionAnswersTable = `SELECT question_uuid, answer_uuid from question_answers`
-	upsertQuestionAnswersTable = `
+	insertQuestionAnswersTable = `
 INSERT INTO question_answers(question_uuid, answer_uuid) 
 VALUES('{question_uuid}', '{answer_uuid}')`
 	deleteQuestionAnswersTable = `
 DELETE FROM question_answers`
 )
 
-var QuestionAnswers QuestionAnswersDao
+var QuestionAnswersS QuestionAnswersDao = QuestionAnswersDaoImpl{
+	db: DB,
+}
 
 type QuestionAnswersDaoImpl struct {
-
+	db *sql.DB
 }
 
 type QuestionAnswersDao interface {
 	SelectQuestionAnswersByQuestionUuid(questionUuid uuid.UUID) []models.QuestionAnswers
-	UpsertQuestionAnswers(questionAnswers models.QuestionAnswers) error
+	InsertQuestionAnswers(questionAnswers models.QuestionAnswers) error
 	DeleteQuestionAnswersByQuestionUuid(questionUuid uuid.UUID) error
 	DeleteQuestionAnswersByAnswerUuid(answerUuid uuid.UUID) error
 }
@@ -56,8 +59,8 @@ func (qa QuestionAnswersDaoImpl) SelectQuestionAnswersByQuestionUuid(questionUui
 	return questionAnswersS
 }
 
-func (qa QuestionAnswersDaoImpl) UpsertQuestionAnswers(questionAnswers models.QuestionAnswers) error {
-	upsertQuery := upsertQuestionAnswersTable
+func (qa QuestionAnswersDaoImpl) InsertQuestionAnswers(questionAnswers models.QuestionAnswers) error {
+	upsertQuery := insertQuestionAnswersTable
 	upsertQuery = strings.ReplaceAll(upsertQuery, "{question_uuid}", questionAnswers.QuestionUuid.String())
 	upsertQuery = strings.ReplaceAll(upsertQuery, "{answer_uuid}", questionAnswers.AnswerUuid.String())
 	_, err := DB.Exec(upsertQuery)
@@ -87,5 +90,5 @@ func (qa QuestionAnswersDaoImpl) DeleteQuestionAnswersByAnswerUuid(answerUuid uu
 }
 
 func init() {
-	QuestionAnswers = QuestionAnswersDaoImpl{}
+	QuestionAnswersS = QuestionAnswersDaoImpl{}
 }

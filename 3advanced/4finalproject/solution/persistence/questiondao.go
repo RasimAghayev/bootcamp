@@ -1,6 +1,7 @@
 package persistence
 
 import (
+	"database/sql"
 	"fmt"
 	"github.com/google/uuid"
 	"golangdojo.com/golangdojo/bootcamp/3advanced/4finalproject/solution/models"
@@ -27,10 +28,12 @@ UPDATE SET title='{title}', description='{description}', created_at='{created_at
 	deleteQuestionsTable = `DELETE FROM questions`
 )
 
-var Questions QuestionDao
+var Questions QuestionDao = QuestionDaoImpl{
+	db: DB,
+}
 
 type QuestionDaoImpl struct {
-	
+	db *sql.DB
 }
 
 type QuestionDao interface {
@@ -42,7 +45,7 @@ type QuestionDao interface {
 
 func (q QuestionDaoImpl) SelectQuestion(questionUuid uuid.UUID) (models.Question, bool) {
 	selectQuery := fmt.Sprintf("%s WHERE question_uuid='%s';", selectQuestionsTable, questionUuid)
-	rows, err := DB.Query(selectQuery)
+	rows, err := q.db.Query(selectQuery)
 	if err != nil {
 		log.Println("Unable to select row", err)
 		return models.Question{}, false
@@ -61,7 +64,7 @@ func (q QuestionDaoImpl) SelectQuestion(questionUuid uuid.UUID) (models.Question
 }
 
 func (q QuestionDaoImpl) SelectQuestions() []models.Question {
-	rows, err := DB.Query(selectQuestionsTable)
+	rows, err := q.db.Query(selectQuestionsTable)
 	if err != nil {
 		log.Println("Unable to select row", err)
 		return []models.Question{}
@@ -90,7 +93,7 @@ func (q QuestionDaoImpl) UpsertQuestion(question models.Question) error {
 	upsertQuery = strings.ReplaceAll(upsertQuery, "{title}", question.Title)
 	upsertQuery = strings.ReplaceAll(upsertQuery, "{description}", question.Description)
 	upsertQuery = strings.ReplaceAll(upsertQuery, "{created_at}", strconv.FormatInt(question.CreatedAt, 10))
-	_, err := DB.Exec(upsertQuery)
+	_, err := q.db.Exec(upsertQuery)
 	if err != nil {
 		log.Println("Unable to upsert row", err)
 		return err
@@ -99,14 +102,10 @@ func (q QuestionDaoImpl) UpsertQuestion(question models.Question) error {
 }
 
 func (q QuestionDaoImpl) DeleteQuestion(questionUuid uuid.UUID) error {
-	_, err := DB.Exec(fmt.Sprintf("%s WHERE question_uuid='%s';", deleteQuestionsTable, questionUuid))
+	_, err := q.db.Exec(fmt.Sprintf("%s WHERE question_uuid='%s';", deleteQuestionsTable, questionUuid))
 	if err != nil {
 		log.Println("Unable to delete row", err)
 		return err
 	}
 	return nil
-}
-
-func init() {
-	Questions = QuestionDaoImpl{}
 }

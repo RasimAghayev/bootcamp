@@ -19,49 +19,61 @@ var connectionInfo = fmt.Sprintf(
 "host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
 host, port, user, password, dbname)
 
-var DB *sql.DB
+var DB = newDatabase()
 
-func init() {
-	err := connectDatabase()
+func newDatabase() *sql.DB {
+	db, err := connectDatabase()
 	if err != nil {
 		log.Println("Unable to connect database", err)
-		return
+		return nil
 	}
 
-	dropTable(questionsTable)
-	dropTable(answersTable)
-	dropTable(questionAnswersTable)
+	dropTable(db, questionsTable)
+	dropTable(db, answersTable)
+	dropTable(db, questionAnswersTable)
 
-	creatTable(questionsTable, createQuestionsTable)
-	creatTable(answersTable, createAnswersTable)
-	creatTable(questionAnswersTable, createQuestionAnswersTable)
+	creatTable(db, questionsTable, createQuestionsTable)
+	creatTable(db, answersTable, createAnswersTable)
+	creatTable(db, questionAnswersTable, createQuestionAnswersTable)
+
+	return db
 }
 
-func connectDatabase() error {
+func connectDatabase() (*sql.DB, error) {
 	connectionInfo := fmt.Sprintf(
 		"host=%s port=%d user=%s password=%s dbname=%s sslmode=disable",
 		host, port, user, password, dbname)
 	db, err := sql.Open("postgres", connectionInfo)
 	if err != nil {
 		log.Println("Unable to open database connection", err)
-		return err
+		return nil, err
 	}
-	DB = db
-	return nil
+	return db, nil
 }
 
-func creatTable(tableName string, createQuery string) {
-	_, err := DB.Exec(createQuery)
+func creatTable(db *sql.DB, tableName string, createQuery string) {
+	_, err := db.Exec(createQuery)
 	if err != nil {
 		log.Println("Unable to create database table", err)
-		dropTable(tableName)
+		dropTable(db, tableName)
 	}
 }
 
-func dropTable(tableName string) {
+func dropTable(db *sql.DB, tableName string) {
 	query := fmt.Sprintf("DROP TABLE IF EXISTS %s;", tableName)
-	_, err := DB.Exec(query)
+	_, err := db.Exec(query)
 	if err != nil {
 		log.Println("Unable to drop database table", err)
+	}
+}
+
+func closeDatabase(db *sql.DB) {
+	dropTable(db, questionsTable)
+	dropTable(db, answersTable)
+	dropTable(db, questionAnswersTable)
+
+	err := db.Close()
+	if err != nil {
+		log.Println("Unable to close database connection", err)
 	}
 }

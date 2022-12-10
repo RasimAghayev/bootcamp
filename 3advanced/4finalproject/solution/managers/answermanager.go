@@ -30,7 +30,7 @@ func CreateAnswer(request models.CreateAnswerRequest) (models.CreateAnswerRespon
 		return models.CreateAnswerResponse{}, err
 	}
 
-	if err := persistence.QuestionAnswers.UpsertQuestionAnswers(questionAnswers); err != nil {
+	if err := persistence.QuestionAnswersS.InsertQuestionAnswers(questionAnswers); err != nil {
 		log.Println("Unable to upsert questionAnswers", err)
 		err := persistence.Answers.DeleteAnswer(answer.AnswerUuid)
 		if err != nil {
@@ -43,7 +43,7 @@ func CreateAnswer(request models.CreateAnswerRequest) (models.CreateAnswerRespon
 }
 
 func DeleteAnswer(request models.DeleteAnswerRequest) (models.DeleteAnswerResponse, error)  {
-	if err := persistence.QuestionAnswers.DeleteQuestionAnswersByAnswerUuid(request.AnswerUuid); err != nil {
+	if err := persistence.QuestionAnswersS.DeleteQuestionAnswersByAnswerUuid(request.AnswerUuid); err != nil {
 		return models.DeleteAnswerResponse{}, errors.New("unable to delete questionAnswers")
 	}
 
@@ -55,7 +55,7 @@ func DeleteAnswer(request models.DeleteAnswerRequest) (models.DeleteAnswerRespon
 }
 
 func GetAnswers(request models.GetAnswersRequest) (models.GetAnswersResponse, error) {
-	questionAnswersS := persistence.QuestionAnswers.SelectQuestionAnswersByQuestionUuid(request.QuestionUuid)
+	questionAnswersS := persistence.QuestionAnswersS.SelectQuestionAnswersByQuestionUuid(request.QuestionUuid)
 
 	var answerUuids []uuid.UUID
 	for _, questionAnswers := range questionAnswersS {
