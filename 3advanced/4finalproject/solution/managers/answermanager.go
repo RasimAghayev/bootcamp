@@ -9,7 +9,25 @@ import (
 	"time"
 )
 
-func CreateAnswer(request models.CreateAnswerRequest) (models.CreateAnswerResponse, error) {
+var AM AnswerManager = AnswerManagerImpl{
+	QuestionDao: persistence.Questions,
+	AnswerDao: persistence.Answers,
+	QuestionAnswersDao: persistence.QuestionAnswersS,
+}
+
+type AnswerManager interface {
+	CreateAnswer(request models.CreateAnswerRequest) (models.CreateAnswerResponse, error)
+	DeleteAnswer(request models.DeleteAnswerRequest) (models.DeleteAnswerResponse, error)
+	GetAnswers(request models.GetAnswersRequest) (models.GetAnswersResponse, error)
+}
+
+type AnswerManagerImpl struct {
+	QuestionDao persistence.QuestionDao
+	AnswerDao persistence.AnswerDao
+	QuestionAnswersDao persistence.QuestionAnswersDao
+}
+
+func (a AnswerManagerImpl) CreateAnswer(request models.CreateAnswerRequest) (models.CreateAnswerResponse, error) {
 	answer := models.Answer{
 		AnswerUuid: uuid.New(),
 		Content: request.Content,
@@ -20,19 +38,19 @@ func CreateAnswer(request models.CreateAnswerRequest) (models.CreateAnswerRespon
 		AnswerUuid: answer.AnswerUuid,
 	}
 
-	if _, exists := persistence.Questions.SelectQuestion(request.QuestionUuid); !exists {
+	if _, exists := a.QuestionDao.SelectQuestion(request.QuestionUuid); !exists {
 		log.Println("Unable to select question")
 		return models.CreateAnswerResponse{}, errors.New("unable to select question")
 	}
 
-	if err := persistence.Answers.UpsertAnswer(answer); err != nil {
+	if err := a.AnswerDao.UpsertAnswer(answer); err != nil {
 		log.Println("Unable to upsert answer", err)
 		return models.CreateAnswerResponse{}, err
 	}
 
-	if err := persistence.QuestionAnswersS.InsertQuestionAnswers(questionAnswers); err != nil {
+	if err := a.QuestionAnswersDao.InsertQuestionAnswers(questionAnswers); err != nil {
 		log.Println("Unable to upsert questionAnswers", err)
-		err := persistence.Answers.DeleteAnswer(answer.AnswerUuid)
+		err := a.AnswerDao.DeleteAnswer(answer.AnswerUuid)
 		if err != nil {
 			log.Println("Unable to delete upserted answer", err)
 		}
@@ -42,26 +60,26 @@ func CreateAnswer(request models.CreateAnswerRequest) (models.CreateAnswerRespon
 	return models.CreateAnswerResponse{Answer: answer}, nil
 }
 
-func DeleteAnswer(request models.DeleteAnswerRequest) (models.DeleteAnswerResponse, error)  {
-	if err := persistence.QuestionAnswersS.DeleteQuestionAnswersByAnswerUuid(request.AnswerUuid); err != nil {
+func (a AnswerManagerImpl) DeleteAnswer(request models.DeleteAnswerRequest) (models.DeleteAnswerResponse, error)  {
+	if err := a.QuestionAnswersDao.DeleteQuestionAnswersByAnswerUuid(request.AnswerUuid); err != nil {
 		return models.DeleteAnswerResponse{}, errors.New("unable to delete questionAnswers")
 	}
 
-	if err := persistence.Answers.DeleteAnswer(request.AnswerUuid); err != nil {
+	if err := a.AnswerDao.DeleteAnswer(request.AnswerUuid); err != nil {
 		return models.DeleteAnswerResponse{}, errors.New("unable to delete answer")
 	}
 
 	return models.DeleteAnswerResponse{}, nil
 }
 
-func GetAnswers(request models.GetAnswersRequest) (models.GetAnswersResponse, error) {
-	questionAnswersS := persistence.QuestionAnswersS.SelectQuestionAnswersByQuestionUuid(request.QuestionUuid)
+func (a AnswerManagerImpl) GetAnswers(request models.GetAnswersRequest) (models.GetAnswersResponse, error) {
+	questionAnswersS := a.QuestionAnswersDao.SelectQuestionAnswersByQuestionUuid(request.QuestionUuid)
 
 	var answerUuids []uuid.UUID
 	for _, questionAnswers := range questionAnswersS {
 		answerUuids = append(answerUuids, questionAnswers.AnswerUuid)
 	}
-	answers := persistence.Answers.SelectAnswers(answerUuids)
+	answers := a.AnswerDao.SelectAnswers(answerUuids)
 
 	response := models.GetAnswersResponse{
 		Answers: answers,

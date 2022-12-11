@@ -25,7 +25,7 @@ func handleAnswers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response, err := managers.GetAnswers(request)
+	response, err := managers.AM.GetAnswers(request)
 	if err != nil {
 		log.Println("Unable to get answers", err)
 		writeResponse(w, http.StatusServiceUnavailable, nil)
@@ -61,7 +61,7 @@ func handleCreateAnswer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response, err := managers.CreateAnswer(request)
+	response, err := managers.AM.CreateAnswer(request)
 	if err != nil {
 		log.Println("Unable to create answer", err)
 		writeResponse(w, http.StatusServiceUnavailable, nil)
@@ -78,7 +78,7 @@ func handleDeleteAnswer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response, err := managers.DeleteAnswer(request)
+	response, err := managers.AM.DeleteAnswer(request)
 	if err != nil {
 		log.Println("Unable to delete answer", err)
 		writeResponse(w, http.StatusServiceUnavailable, nil)
