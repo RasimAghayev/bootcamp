@@ -18,7 +18,7 @@ var AM AnswerManager = AnswerManagerImpl{
 type AnswerManager interface {
 	CreateAnswer(request models.CreateAnswerRequest) (models.CreateAnswerResponse, error)
 	DeleteAnswer(request models.DeleteAnswerRequest) (models.DeleteAnswerResponse, error)
-	GetAnswers(request models.GetAnswersRequest) (models.GetAnswersResponse, error)
+	GetAnswers(request models.GetAnswersRequest) models.GetAnswersResponse
 }
 
 type AnswerManagerImpl struct {
@@ -50,8 +50,8 @@ func (a AnswerManagerImpl) CreateAnswer(request models.CreateAnswerRequest) (mod
 
 	if err := a.QuestionAnswersDao.InsertQuestionAnswers(questionAnswers); err != nil {
 		log.Println("Unable to upsert questionAnswers", err)
-		err := a.AnswerDao.DeleteAnswer(answer.AnswerUuid)
-		if err != nil {
+
+		if err := a.AnswerDao.DeleteAnswer(answer.AnswerUuid); err != nil {
 			log.Println("Unable to delete upserted answer", err)
 		}
 		return models.CreateAnswerResponse{}, err
@@ -72,7 +72,7 @@ func (a AnswerManagerImpl) DeleteAnswer(request models.DeleteAnswerRequest) (mod
 	return models.DeleteAnswerResponse{}, nil
 }
 
-func (a AnswerManagerImpl) GetAnswers(request models.GetAnswersRequest) (models.GetAnswersResponse, error) {
+func (a AnswerManagerImpl) GetAnswers(request models.GetAnswersRequest) models.GetAnswersResponse {
 	questionAnswersS := a.QuestionAnswersDao.SelectQuestionAnswersByQuestionUuid(request.QuestionUuid)
 
 	var answerUuids []uuid.UUID
@@ -84,5 +84,5 @@ func (a AnswerManagerImpl) GetAnswers(request models.GetAnswersRequest) (models.
 	response := models.GetAnswersResponse{
 		Answers: answers,
 	}
-	return response, nil
+	return response
 }

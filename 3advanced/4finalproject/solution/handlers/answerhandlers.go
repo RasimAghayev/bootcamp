@@ -25,12 +25,7 @@ func handleAnswers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response, err := managers.AM.GetAnswers(request)
-	if err != nil {
-		log.Println("Unable to get answers", err)
-		writeResponse(w, http.StatusServiceUnavailable, nil)
-		return
-	}
+	response := managers.AM.GetAnswers(request)
 	writeResponse(w, http.StatusOK, response)
 }
 
