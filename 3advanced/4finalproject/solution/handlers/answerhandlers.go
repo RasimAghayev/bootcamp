@@ -10,7 +10,20 @@ import (
 	"net/http"
 )
 
-func handleAnswers(w http.ResponseWriter, r *http.Request) {
+var answerHandlers AnswerHandlers = AnswerHandlersImpl{
+	AnswerManager: managers.AM,
+}
+
+type AnswerHandlers interface {
+	handleAnswers(w http.ResponseWriter, r *http.Request)
+	handleAnswer(w http.ResponseWriter, r *http.Request)
+}
+
+type AnswerHandlersImpl struct {
+	AnswerManager managers.AnswerManager
+}
+
+func (a AnswerHandlersImpl) handleAnswers(w http.ResponseWriter, r *http.Request) {
 	err := validateGetAnswersRequest(r)
 	if err != nil {
 		log.Println("Unable to validate request", err)
@@ -25,30 +38,23 @@ func handleAnswers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := managers.AM.GetAnswers(request)
+	response := a.AnswerManager.GetAnswers(request)
 	writeResponse(w, http.StatusOK, response)
 }
 
-func validateGetAnswersRequest(r *http.Request) error {
-	if r.Method != "GET" {
-		return errors.New("get answers request method isn't POST")
-	}
-	return nil
-}
-
-func handleAnswer(w http.ResponseWriter, r *http.Request) {
+func (a AnswerHandlersImpl) handleAnswer(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case "POST":
-		handleCreateAnswer(w, r)
+		a.handleCreateAnswer(w, r)
 	case "DELETE":
-		handleDeleteAnswer(w, r)
+		a.handleDeleteAnswer(w, r)
 	default:
 		log.Println("Unable to handle answer request")
 		writeResponse(w, http.StatusBadRequest, nil)
 	}
 }
 
-func handleCreateAnswer(w http.ResponseWriter, r *http.Request) {
+func (a AnswerHandlersImpl) handleCreateAnswer(w http.ResponseWriter, r *http.Request) {
 	request, err := getCreateAnswerRequest(r)
 	if err != nil {
 		log.Println("Unable to get request", err)
@@ -56,7 +62,7 @@ func handleCreateAnswer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response, err := managers.AM.CreateAnswer(request)
+	response, err := a.AnswerManager.CreateAnswer(request)
 	if err != nil {
 		log.Println("Unable to create answer", err)
 		writeResponse(w, http.StatusServiceUnavailable, nil)
@@ -65,7 +71,7 @@ func handleCreateAnswer(w http.ResponseWriter, r *http.Request) {
 	writeResponse(w, http.StatusOK, response)
 }
 
-func handleDeleteAnswer(w http.ResponseWriter, r *http.Request) {
+func (a AnswerHandlersImpl) handleDeleteAnswer(w http.ResponseWriter, r *http.Request) {
 	request, err := getDeleteAnswerRequest(r)
 	if err != nil {
 		log.Println("Unable to get answer", err)
@@ -73,7 +79,7 @@ func handleDeleteAnswer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response, err := managers.AM.DeleteAnswer(request)
+	response, err := a.AnswerManager.DeleteAnswer(request)
 	if err != nil {
 		log.Println("Unable to delete answer", err)
 		writeResponse(w, http.StatusServiceUnavailable, nil)
@@ -81,6 +87,13 @@ func handleDeleteAnswer(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeResponse(w, http.StatusOK, response)
+}
+
+func validateGetAnswersRequest(r *http.Request) error {
+	if r.Method != "GET" {
+		return errors.New("get answers request method isn't POST")
+	}
+	return nil
 }
 
 func getGetAnswersRequest(r *http.Request) (models.GetAnswersRequest, error) {

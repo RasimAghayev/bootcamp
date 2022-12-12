@@ -121,6 +121,7 @@ func TestHandleQuestion_CreateQuestion_Success(t *testing.T) {
 	questionManagerMock.CreateQuestionResponse = models.CreateQuestionResponse{
 		Question: createdQuestion,
 	}
+	questionManagerMock.CreateQuestionError = nil
 	questionManagerMock.CreateQuestionCalled = false
 
 	questionHandlers = QuestionHandlersImpl{

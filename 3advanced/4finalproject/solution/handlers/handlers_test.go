@@ -60,20 +60,25 @@ type AnswerManagerMock struct {
 
 	GetAnswersRequest models.GetAnswersRequest
 	GetAnswersResponse models.GetAnswersResponse
-	GetAnswersError error
 	GetAnswersCalled bool
 }
 
-func (a AnswerManagerMock) CreateAnswer(request models.CreateAnswerRequest) (models.CreateAnswerResponse, error) {
+func (a *AnswerManagerMock) CreateAnswer(request models.CreateAnswerRequest) (models.CreateAnswerResponse, error) {
 	a.CreateAnswerCalled = true
+	if a.CreateAnswerError != nil {
+		return models.CreateAnswerResponse{}, a.CreateAnswerError
+	}
 	if request == a.CreateAnswerRequest {
 		return a.CreateAnswerResponse, nil
 	}
 	return models.CreateAnswerResponse{}, errors.New("unable to match request")
 }
 
-func (a AnswerManagerMock) DeleteAnswer(request models.DeleteAnswerRequest) (models.DeleteAnswerResponse, error) {
+func (a *AnswerManagerMock) DeleteAnswer(request models.DeleteAnswerRequest) (models.DeleteAnswerResponse, error) {
 	a.DeleteAnswerCalled = true
+	if a.DeleteAnswerError != nil {
+		return models.DeleteAnswerResponse{}, a.CreateAnswerError
+	}
 	if a.DeleteAnswerError != nil {
 		return models.DeleteAnswerResponse{}, a.DeleteAnswerError
 	}
@@ -83,7 +88,7 @@ func (a AnswerManagerMock) DeleteAnswer(request models.DeleteAnswerRequest) (mod
 	return models.DeleteAnswerResponse{}, errors.New("unable to match request")
 }
 
-func (a AnswerManagerMock) GetAnswers(request models.GetAnswersRequest) models.GetAnswersResponse {
+func (a *AnswerManagerMock) GetAnswers(request models.GetAnswersRequest) models.GetAnswersResponse {
 	a.GetAnswersCalled = true
 	if request == a.GetAnswersRequest {
 		return a.GetAnswersResponse

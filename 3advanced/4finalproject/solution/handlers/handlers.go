@@ -30,8 +30,8 @@ func handleUsers(handler *http.ServeMux) {
 	handler.HandleFunc("/questions", questionHandlers.handleQuestions)
 	handler.HandleFunc("/question", questionHandlers.handleQuestion)
 
-	handler.HandleFunc("/answers", handleAnswers)
-	handler.HandleFunc("/answer", handleAnswer)
+	handler.HandleFunc("/answers", answerHandlers.handleAnswers)
+	handler.HandleFunc("/answer", answerHandlers.handleAnswer)
 }
 
 func writeResponse(w http.ResponseWriter, status int, response interface{}) {
