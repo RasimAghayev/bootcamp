@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
@@ -26,15 +27,31 @@ func Serve() {
 }
 
 func handleUsers(handler *http.ServeMux) {
-	handler.HandleFunc("/questions", handleQuestions)
-	handler.HandleFunc("/question", handleQuestion)
+	handler.HandleFunc("/questions", questionHandlers.handleQuestions)
+	handler.HandleFunc("/question", questionHandlers.handleQuestion)
 
 	handler.HandleFunc("/answers", handleAnswers)
 	handler.HandleFunc("/answer", handleAnswer)
 }
 
 func writeResponse(w http.ResponseWriter, status int, response interface{}) {
-	w.WriteHeader(status)
-	w.Header().Add("Content", "application/json")
-	fmt.Fprint(w, response)
+	if response == nil {
+		w.WriteHeader(status)
+		return
+	}
+
+	responseJson, err := json.Marshal(response)
+	if err != nil {
+		log.Println("Unable to marshal response", err)
+		w.WriteHeader(http.StatusServiceUnavailable)
+		return
+	}
+
+	_, err = fmt.Fprint(w, string(responseJson))
+	if err != nil {
+		log.Println("Unable to write response", err)
+		w.WriteHeader(http.StatusServiceUnavailable)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
 }

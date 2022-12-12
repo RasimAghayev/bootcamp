@@ -55,10 +55,7 @@ func TestQuestionManagerImpl_GetQuestions(t *testing.T) {
 		AnswerDao: answerDaoMock,
 		QuestionAnswersDao: questionAnswersDaoMock,
 	}
-	response, err := questionManager.GetQuestions()
-	if err != nil {
-		t.Error("Unable to get questions")
-	}
+	response := questionManager.GetQuestions()
 	if len(response.Questions) != 0 {
 		t.Error("Unable to get empty questions")
 	}
@@ -72,10 +69,7 @@ func TestQuestionManagerImpl_GetQuestions(t *testing.T) {
 		AnswerDao: answerDaoMock,
 		QuestionAnswersDao: questionAnswersDaoMock,
 	}
-	response, err = questionManager.GetQuestions()
-	if err != nil {
-		t.Error("Unable to get questions")
-	}
+	response = questionManager.GetQuestions()
 	if len(response.Questions) != 1 {
 		t.Error("Unable to one question")
 	}

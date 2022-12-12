@@ -17,7 +17,7 @@ var QM QuestionManager = QuestionManagerImpl{
 type QuestionManager interface {
 	CreateQuestion(request models.CreateQuestionRequest) (models.CreateQuestionResponse, error)
 	DeleteQuestion(request models.DeleteQuestionRequest) (models.DeleteQuestionResponse, error)
-	GetQuestions() (models.GetQuestionsResponse, error)
+	GetQuestions() models.GetQuestionsResponse
 }
 
 type QuestionManagerImpl struct {
@@ -58,10 +58,10 @@ func (q QuestionManagerImpl) DeleteQuestion(request models.DeleteQuestionRequest
 	return models.DeleteQuestionResponse{}, nil
 }
 
-func (q QuestionManagerImpl) GetQuestions() (models.GetQuestionsResponse, error) {
+func (q QuestionManagerImpl) GetQuestions() models.GetQuestionsResponse {
 	questions := q.QuestionDao.SelectQuestions()
 	response := models.GetQuestionsResponse{
 		Questions: questions,
 	}
-	return response, nil
+	return response
 }
