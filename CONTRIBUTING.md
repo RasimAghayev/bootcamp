@@ -8,7 +8,7 @@ Thank you for helping. This repository follows one fixed branch flow; please rea
 dependabot/* | renovate/*  →  preview
 ```
 - Every change starts with an **issue**. Branch name: `<type>/<issue-number>-<short-slug>`, where `<type>` is one of
-  `feat fix chore docs test refactor perf ci build style security`.
+  `feat fix chore docs test refactor perf ci build style security sync` (`sync/*` is used by the back-merge automation).
 - Open the PR against **`test`**, with `Closes #<issue>` in the description. It is squash-merged when all checks are green.
 - `test → preview` and `preview → main` are release PRs made by the maintainer with merge commits.
 - Never push directly to `test`, `preview` or `main`, and never force-push them.
