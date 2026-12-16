@@ -7,6 +7,7 @@ updates:
   - package-ecosystem: "github-actions"
     directories: ["/"]
     target-branch: "preview"
+    cooldown: { default-days: 7 }
     schedule: { interval: "weekly", day: "monday", time: "06:00", timezone: "Asia/Baku" }
     labels: ["dependencies", "area:ci"]
     commit-message: { prefix: "ci", include: "scope" }
@@ -16,6 +17,7 @@ updates:
   - package-ecosystem: "gomod"
     directories: ["/","/1beginner/4midtermproject1/problem/stage1","/1beginner/4midtermproject1/problem/stage2","/1beginner/4midtermproject1/solution","/2intermediate/1packagemanagement/goworkspaces/project1","/2intermediate/1packagemanagement/goworkspaces/project2","/3advanced/3webdevelopment/databasesql","/3advanced/4finalproject/solution"]
     target-branch: "preview"
+    cooldown: { default-days: 7 }
     schedule: { interval: "weekly", day: "monday", time: "06:00", timezone: "Asia/Baku" }
     labels: ["dependencies"]
     commit-message: { prefix: "build", include: "scope" }
